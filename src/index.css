@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+    background-color: #EDE2CD;
+    color: #26170D;
+    font-family: 'Shippori Mincho', 'Georgia', serif;
+  }
+
+  body {
+    background-color: #EDE2CD;
+    overflow-x: hidden;
+    position: relative;
+    color: #26170D;
+  }
+
+  ::selection {
+    background: rgba(185, 46, 21, 0.22);
+    color: #140B05;
+  }
+
+  /* Ancient parchment scrollbar with wood roller thumb */
+  ::-webkit-scrollbar {
+    width: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #E5D6BA;
+    border-left: 1px solid #D5C29D;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #6E4420;
+    border-radius: 4px;
+    border: 1px solid #C6933A;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4D2B0F;
+  }
+}
+
+@layer utilities {
+  /* Authentic Japanese Washi Paper Texture */
+  .washi-parchment {
+    background-color: #F7EFE1;
+    background-image: 
+      radial-gradient(circle at 10% 15%, rgba(213, 188, 143, 0.28) 0%, transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(194, 162, 111, 0.22) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(244, 235, 218, 0.8) 0%, transparent 100%),
+      linear-gradient(to bottom, #F9F3E7 0%, #F5EBD7 50%, #EDE0C8 100%);
+    border: 1px solid rgba(175, 145, 98, 0.45);
+    box-shadow: 
+      0 12px 35px -8px rgba(60, 32, 12, 0.25),
+      inset 0 0 40px rgba(180, 145, 95, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  /* Darker aged secret scroll parchment */
+  .washi-parchment-dark {
+    background-color: #24170E;
+    background-image: 
+      radial-gradient(circle at 15% 20%, rgba(139, 86, 40, 0.2) 0%, transparent 40%),
+      linear-gradient(to bottom, #2B1B10 0%, #1F130B 100%);
+    border: 1px solid rgba(198, 147, 58, 0.35);
+    box-shadow: 
+      0 18px 45px -8px rgba(20, 10, 4, 0.65),
+      inset 0 0 35px rgba(0, 0, 0, 0.5);
+    color: #F5EBD7;
+  }
+
+  /* Rustic Wooden Plaque (Ema / Wooden Fuda) */
+  .wooden-plaque {
+    background: linear-gradient(175deg, #7A4B22 0%, #5E3514 50%, #46250B 100%);
+    border: 1px solid #9A6535;
+    box-shadow: 
+      0 6px 14px -3px rgba(45, 22, 7, 0.45),
+      inset 0 1px 1px rgba(255, 225, 180, 0.35),
+      inset 0 -2px 3px rgba(15, 8, 2, 0.5);
+    color: #F9F3E7;
+    position: relative;
+  }
+
+  .wooden-plaque-light {
+    background: linear-gradient(175deg, #E6D2B2 0%, #D4BE97 50%, #C4AB80 100%);
+    border: 1px solid #B49666;
+    box-shadow: 
+      0 4px 10px -2px rgba(60, 32, 12, 0.2),
+      inset 0 1px 1px rgba(255, 255, 255, 0.7),
+      inset 0 -1px 2px rgba(70, 37, 11, 0.18);
+    color: #2E1B0F;
+  }
+
+  /* Cinnabar Hanko Red Ink Seal Stamp */
+  .hanko-stamp {
+    border: 2px solid #BD3218;
+    color: #BD3218;
+    background: rgba(189, 50, 24, 0.08);
+    box-shadow: 0 0 10px rgba(189, 50, 24, 0.25), inset 0 0 4px rgba(189, 50, 24, 0.2);
+    font-family: 'Yuji Boku', 'Cinzel', serif;
+    letter-spacing: 0.05em;
+    transform: rotate(-2deg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Realistic Wooden Scroll Roller (Horizontal & Vertical) */
+  .scroll-wood-roller {
+    background: linear-gradient(180deg, 
+      #8D5A2B 0%, 
+      #633A16 25%, 
+      #45240A 60%, 
+      #2B1405 90%, 
+      #45240A 100%
+    );
+    box-shadow: 
+      0 4px 12px rgba(40, 20, 6, 0.4),
+      inset 0 1px 2px rgba(255, 200, 130, 0.35);
+  }
+
+  .scroll-brass-cap {
+    background: linear-gradient(135deg, #F3D17A 0%, #C6933A 40%, #8C611E 80%, #DFB15B 100%);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.7);
+    border: 1px solid #6E4913;
+  }
+
+  /* Sumi-e Brush Divider with Tapered Ends */
+  .sumi-brush-divider {
+    height: 2px;
+    background: linear-gradient(to right, transparent, #3E2716 25%, #2B1A0E 50%, #3E2716 75%, transparent);
+    opacity: 0.65;
+  }
+
+  /* Sumi Calligraphy Text Shadow */
+  .sumi-text-shadow {
+    text-shadow: 0 1px 2px rgba(43, 26, 14, 0.15);
+  }
+}

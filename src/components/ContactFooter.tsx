@@ -348,7 +348,7 @@ export const ContactFooter: React.FC = () => {
                     <button
                       type="submit"
                       onMouseEnter={() => doomsdayAudio.playHover()}
-                      className="px-6 py-3 rounded-lg bg-gradient-to-r from-[#059669] via-[#10b981] to-[#00ff66] text-[#030504] font-display font-extrabold text-xs uppercase tracking-[0.16em] hover:brightness-110 transition-all shadow-[0_0_24px_rgba(0,255,102,0.38)] flex items-center gap-2 cursor-pointer"
+                      className="px-6 py-3 rounded-lg bg-gradient-to-r from-[#059669] via-[#10b981] to-[#00ff66] hover:from-[#00ff66] hover:via-[#f59e0b] hover:to-[#ef4444] text-[#030504] font-display font-extrabold text-xs uppercase tracking-[0.16em] hover:brightness-110 transition-all shadow-[0_0_24px_rgba(0,255,102,0.38)] hover:shadow-[0_0_26px_rgba(245,158,11,0.38)] flex items-center gap-2 cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Transmit Message</span>

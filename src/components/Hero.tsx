@@ -207,12 +207,12 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.55, delay: 0.32 }}
             className="flex flex-wrap items-center gap-3 pt-2"
           >
-            {/* Primary Neon Emerald CTA */}
+            {/* Primary Dual-Energy CTA */}
             <a
               href="#projects"
               onMouseEnter={() => doomsdayAudio.playHover()}
               onClick={() => doomsdayAudio.playClick()}
-              className="px-5 py-3 rounded-lg border-2 border-[#00df81] bg-[#00df81] text-[#021008] font-mono text-xs font-bold uppercase tracking-wider hover:bg-white hover:border-white hover:text-black shadow-[0_0_22px_rgba(0,223,129,0.32)] active:scale-[0.98] transition-all flex items-center gap-2 group doom-border-beam"
+              className="px-5 py-3 rounded-lg border-2 border-[#00df81] bg-[#00df81] text-[#021008] font-mono text-xs font-bold uppercase tracking-wider hover:bg-gradient-to-r hover:from-[#00ff66] hover:via-[#f59e0b] hover:to-[#ef4444] hover:border-[#f59e0b] hover:text-[#030504] shadow-[0_0_22px_rgba(0,223,129,0.32)] hover:shadow-[0_0_26px_rgba(245,158,11,0.4)] active:scale-[0.98] transition-all flex items-center gap-2 group doom-border-beam"
             >
               <span>Explore Work</span>
               <ArrowDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform" />
@@ -225,7 +225,7 @@ export const Hero: React.FC = () => {
                 doomsdayAudio.playClick();
                 setIsResumeOpen(true);
               }}
-              className="px-5 py-3 rounded-lg border border-emerald-400/35 bg-[#041a0f]/85 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-[#00df81] hover:bg-[#00df81]/15 hover:shadow-[0_0_18px_rgba(0,223,129,0.2)] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer doom-border-beam"
+              className="px-5 py-3 rounded-lg border border-emerald-400/35 bg-[#041a0f]/85 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-[#f59e0b]/75 hover:bg-gradient-to-r hover:from-[#00ff66]/15 hover:to-[#ef4444]/15 hover:shadow-[0_0_20px_rgba(245,158,11,0.22)] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer doom-border-beam"
             >
               <FileText className="w-3.5 h-3.5 text-[#00df81]" />
               <span>Download Resume</span>

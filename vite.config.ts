@@ -9,6 +9,7 @@ function doomsdayAssetProbe(): Plugin {
     return {
       audio: fs.existsSync(path.join(publicDir, 'audio', 'doomsday-theme.mp3')),
       logo: fs.existsSync(path.join(publicDir, 'assets', 'logo-ss.png')),
+      wallpaper: fs.existsSync(path.join(publicDir, 'assets', 'ironman-doom-bg.jpg')),
     }
   }
 

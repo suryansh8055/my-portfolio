@@ -242,7 +242,7 @@ export const BootLoader: React.FC<BootLoaderProps> = ({ onComplete }) => {
                 type="button"
                 onClick={handleEnterPortfolio}
                 disabled={phase !== "idle"}
-                className="w-full flex-1 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#059669] via-[#10b981] to-[#00ff66] text-[#030504] font-display font-extrabold text-xs sm:text-sm uppercase tracking-[0.18em] hover:brightness-110 transition-all shadow-[0_0_28px_rgba(0,255,102,0.45)] cursor-pointer disabled:opacity-75 disabled:cursor-default"
+                className="w-full flex-1 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#059669] via-[#10b981] to-[#00ff66] hover:from-[#00ff66] hover:via-[#f59e0b] hover:to-[#ef4444] text-[#030504] font-display font-extrabold text-xs sm:text-sm uppercase tracking-[0.18em] hover:brightness-110 transition-all shadow-[0_0_28px_rgba(0,255,102,0.45)] hover:shadow-[0_0_30px_rgba(245,158,11,0.42)] cursor-pointer disabled:opacity-75 disabled:cursor-default"
               >
                 {phase === "granted" ? (
                   <>

@@ -1,6 +1,7 @@
 export interface DoomsdayAssetManifest {
   audio: boolean;
   logo: boolean;
+  wallpaper?: boolean;
 }
 
 type AudioMode = "mp3" | "synth";

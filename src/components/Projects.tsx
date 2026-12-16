@@ -52,10 +52,10 @@ export const Projects: React.FC = () => {
                 doomsdayAudio.playClick();
                 setActiveCategory(cat);
               }}
-              className={`px-4 py-2 rounded-md text-xs font-mono uppercase tracking-wider transition-all border cursor-pointer ${
+              className={`px-4 py-2 rounded-md text-xs font-mono uppercase tracking-wider transition-all border cursor-pointer doom-border-beam ${
                 activeCategory === cat
-                  ? "border-[#00df81] bg-[#00df81] text-[#021008] font-bold shadow-[0_0_18px_rgba(0,223,129,0.28)]"
-                  : "border-emerald-500/25 bg-[#111412] text-[#8ea296] hover:text-white hover:border-[#00df81]/60"
+                  ? "border-[#00df81] bg-[#00df81] text-[#021008] font-bold shadow-[0_0_18px_rgba(0,223,129,0.28)] hover:border-[#f59e0b]"
+                  : "border-emerald-500/25 bg-[#111412] text-[#8ea296] hover:text-white hover:border-[#f59e0b]/60"
               }`}
             >
               {cat === "All" ? "All Systems" : cat}
@@ -187,7 +187,7 @@ export const Projects: React.FC = () => {
                         rel="noreferrer"
                         onMouseEnter={() => doomsdayAudio.playHover()}
                         onClick={() => doomsdayAudio.playClick()}
-                        className="px-3.5 py-1.5 rounded-md border border-emerald-500/35 bg-[#02130a] hover:border-[#00ff66] hover:bg-[#00df81] hover:text-[#021008] text-xs font-mono font-bold text-white flex items-center gap-1.5 transition-all"
+                        className="px-3.5 py-1.5 rounded-md border border-emerald-500/35 bg-[#02130a] hover:border-[#f59e0b] hover:bg-gradient-to-r hover:from-[#00ff66] hover:to-[#f59e0b] hover:text-[#021008] text-xs font-mono font-bold text-white flex items-center gap-1.5 transition-all doom-border-beam"
                       >
                         <GithubIcon className="w-3.5 h-3.5" />
                         <span>Source</span>

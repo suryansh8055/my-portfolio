@@ -55,10 +55,10 @@ export const Certifications: React.FC = () => {
                 doomsdayAudio.playClick();
                 setActiveCategory(cat);
               }}
-              className={`px-3.5 py-2 rounded-md text-xs font-mono uppercase tracking-wider transition-all border cursor-pointer ${
+              className={`px-3.5 py-2 rounded-md text-xs font-mono uppercase tracking-wider transition-all border cursor-pointer doom-border-beam ${
                 activeCategory === cat
-                  ? "border-[#00df81] bg-[#00df81] text-[#021008] font-bold shadow-[0_0_18px_rgba(0,223,129,0.28)]"
-                  : "border-emerald-500/25 bg-[#111412] text-[#8ea296] hover:text-white hover:border-[#00df81]/60"
+                  ? "border-[#00df81] bg-[#00df81] text-[#021008] font-bold shadow-[0_0_18px_rgba(0,223,129,0.28)] hover:border-[#f59e0b]"
+                  : "border-emerald-500/25 bg-[#111412] text-[#8ea296] hover:text-white hover:border-[#f59e0b]/60"
               }`}
             >
               {cat === "All" ? "All Credentials" : cat}
@@ -131,7 +131,7 @@ export const Certifications: React.FC = () => {
                         rel="noreferrer"
                         onMouseEnter={() => doomsdayAudio.playHover()}
                         onClick={() => doomsdayAudio.playClick()}
-                        className="px-2.5 py-1 rounded border border-emerald-500/30 bg-[#02130a] text-[11px] font-mono text-[#00ff66] hover:border-[#00ff66] hover:bg-[#00df81] hover:text-[#021008] font-bold flex items-center gap-1 transition-all"
+                        className="px-2.5 py-1 rounded border border-emerald-500/30 bg-[#02130a] text-[11px] font-mono text-[#00ff66] hover:border-[#f59e0b] hover:bg-gradient-to-r hover:from-[#00ff66] hover:to-[#f59e0b] hover:text-[#021008] font-bold flex items-center gap-1 transition-all doom-border-beam"
                       >
                         <span>Verify</span>
                         <ExternalLink className="w-3 h-3" />

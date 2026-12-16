@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { 
-  ExternalLink, 
-  Calendar, 
-  CheckCircle,
-  Scroll
+import {
+  Award,
+  ExternalLink,
+  Calendar,
+  CheckCircle2,
+  ShieldCheck
 } from "lucide-react";
-import { LeafVillageIcon, UzumakiSpiralIcon } from "./Icons";
-import { HankoStamp } from "./TraditionalElements";
 import { resumeData } from "../data/resumeData";
+import { DecryptText, DoomTiltCard } from "./DoomsdayText";
+import { doomsdayAudio } from "../utils/doomsdayAudio";
 
 export const Certifications: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>("All");
@@ -21,136 +22,126 @@ export const Certifications: React.FC = () => {
     "Database Systems"
   ];
 
-  const filteredCerts = activeCategory === "All"
-    ? resumeData.certifications
-    : resumeData.certifications.filter(c => c.category === activeCategory);
+  const filteredCerts =
+    activeCategory === "All"
+      ? resumeData.certifications
+      : resumeData.certifications.filter((c) => c.category === activeCategory);
 
   return (
-    <section id="vault" className="relative py-24 px-4 md:px-8 max-w-7xl mx-auto select-none">
+    <section
+      id="vault"
+      className="relative py-24 px-4 md:px-10 xl:px-16 max-w-7xl mx-auto w-full select-none"
+    >
       {/* Section Header */}
-      <div className="flex flex-col items-center text-center space-y-3 mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md washi-parchment border border-wood-light/60 text-ink-deep text-xs font-serif shadow-xs">
-          <HankoStamp kanji="免" size="sm" variant="circle" />
-          <span className="font-calligraphy text-hanko font-bold">木ノ葉免許皆伝 · MASTERED SCROLLS VAULT</span>
+      <div className="flex flex-col items-center text-center space-y-3 mb-14">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-emerald-500/35 bg-[#02130a]/85 text-[#00df81] text-[11px] font-mono tracking-widest uppercase">
+          <Award className="w-3.5 h-3.5 text-[#00ff66]" />
+          <DecryptText text="SECTOR 05 // CREDENTIALS & CERTIFICATIONS VAULT" speedMs={18} />
         </div>
-        <h2 className="text-3xl sm:text-5xl font-extrabold text-ink-950 font-calligraphy tracking-tight">
-          Verified Certifications & Scrolls
+        <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight doom-text-glow">
+          <DecryptText text="VERIFIED CREDENTIALS" className="doom-energy-sweep" speedMs={30} />
         </h2>
-        <p className="text-ink-wash text-sm sm:text-base max-w-xl font-serif">
-          Formally accredited certifications spanning cloud enterprise systems, deep neural architectures, and relational database internals.
+        <p className="text-[#8ea296] text-sm sm:text-base max-w-xl font-sans">
+          Industry-accredited certifications covering AWS Cloud Architecture, AI, Deep Learning, NLP, Data Science, and Relational DBMS.
         </p>
 
-        {/* Filter Badges as Wooden Plaques */}
+        {/* Filter Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-md text-xs font-serif transition-all duration-200 border ${
+              onMouseEnter={() => doomsdayAudio.playHover()}
+              onClick={() => {
+                doomsdayAudio.playClick();
+                setActiveCategory(cat);
+              }}
+              className={`px-3.5 py-2 rounded-md text-xs font-mono uppercase tracking-wider transition-all border cursor-pointer ${
                 activeCategory === cat
-                  ? "wooden-plaque text-amber-200 font-bold border-hanko shadow-plaque"
-                  : "wooden-plaque-light text-ink-wash hover:text-ink-deep hover:brightness-105"
+                  ? "border-[#00df81] bg-[#00df81] text-[#021008] font-bold shadow-[0_0_18px_rgba(0,223,129,0.28)]"
+                  : "border-emerald-500/25 bg-[#111412] text-[#8ea296] hover:text-white hover:border-[#00df81]/60"
               }`}
             >
-              {cat === "All" ? "All Scrolls (全伝書)" : cat}
+              {cat === "All" ? "All Credentials" : cat}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Responsive Grid of Unrolled Scrolls */}
+      {/* Responsive Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredCerts.map((cert, idx) => (
-          <div key={cert.id} className="flex flex-col">
-            {/* Top Wooden Roller Spindle */}
-            <div className="flex items-center justify-between -mb-1 px-2 z-20">
-              <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-              <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs relative flex items-center justify-center">
-                <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-hanko/70 to-transparent" />
-              </div>
-              <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: idx * 0.1 }}
-              whileHover={{ y: -5 }}
-              className="washi-parchment border-x border-wood-light/50 p-6 rounded-sm flex flex-col justify-between relative shadow-scroll hover:shadow-scroll-deep transition-all duration-300"
+          <motion.div
+            key={cert.id}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.4, delay: idx * 0.08 }}
+          >
+            <DoomTiltCard
+              onMouseEnter={() => doomsdayAudio.playHover()}
+              className="h-full"
             >
-              {/* Subtle Uzumaki Watermark */}
-              <div className="absolute right-2 -bottom-2 opacity-5 pointer-events-none">
-                <UzumakiSpiralIcon className="w-32 h-32 text-hanko" />
-              </div>
+              <div className="doom-panel-shell shadow-doom-card group h-full">
+                <div className="doom-panel-inner p-6 flex flex-col justify-between relative overflow-hidden doom-border-beam">
+                  <div>
+                    {/* Header Badge & Date */}
+                    <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-white/[0.08]">
+                      <span className="text-[10px] font-mono uppercase text-[#00ff66] bg-[#00df81]/10 px-2.5 py-1 rounded border border-[#00df81]/30 flex items-center gap-1.5 font-bold">
+                        <ShieldCheck className="w-3 h-3" />
+                        {cert.credentialBadge}
+                      </span>
 
-              <div>
-                {/* Category & Date Header */}
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="text-[10px] font-calligraphy text-hanko bg-hanko/10 px-2.5 py-1 rounded border border-hanko/30 flex items-center gap-1.5 font-bold">
-                    <LeafVillageIcon className="w-3 h-3 text-konoha-moss" />
-                    {cert.credentialBadge}
-                  </span>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono text-ink-wash flex items-center gap-1 font-semibold">
-                      <Calendar className="w-3 h-3" />
-                      {cert.date}
-                    </span>
-                    <HankoStamp kanji="証" size="sm" variant="square" />
-                  </div>
-                </div>
-
-                {/* Title & Issuer in Calligraphy & Serif */}
-                <h3 className="text-lg font-bold font-serif text-ink-deep mb-1">
-                  {cert.title}
-                </h3>
-                <div className="text-xs font-serif text-hanko font-bold mb-4">
-                  {cert.issuer}
-                </div>
-
-                {/* Core Competencies Acquired */}
-                <div className="space-y-1.5 mb-5">
-                  <div className="text-[10px] font-calligraphy uppercase text-ink-charcoal tracking-wider mb-2 font-bold flex items-center gap-1">
-                    <Scroll className="w-3 h-3 text-hanko" /> Mastered Competencies:
-                  </div>
-                  {cert.skillsAcquired.map((skill, sIdx) => (
-                    <div key={sIdx} className="flex items-start gap-2 text-xs text-ink-charcoal font-serif">
-                      <CheckCircle className="w-3.5 h-3.5 text-hanko shrink-0 mt-0.5" />
-                      <span className="leading-tight">{skill}</span>
+                      <span className="text-[11px] font-mono text-[#8ea296] flex items-center gap-1 shrink-0">
+                        <Calendar className="w-3 h-3 text-[#00df81]" />
+                        {cert.date}
+                      </span>
                     </div>
-                  ))}
+
+                    {/* Title & Issuer */}
+                    <h3 className="text-lg font-bold font-heading text-white group-hover:text-[#00ff66] transition-colors mb-1">
+                      {cert.title}
+                    </h3>
+                    <div className="text-xs font-mono text-[#00df81] font-semibold mb-4">
+                      {cert.issuer}
+                    </div>
+
+                    {/* Skills Acquired */}
+                    <div className="space-y-1.5 mb-5">
+                      <div className="text-[10px] font-mono uppercase text-[#8ea296] tracking-wider mb-2 font-bold">
+                        // Verified Competencies
+                      </div>
+                      {cert.skillsAcquired.map((skill, sIdx) => (
+                        <div key={sIdx} className="flex items-start gap-2 text-xs text-[#e5e7eb] font-sans">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#00df81] shrink-0 mt-0.5" />
+                          <span className="leading-snug">{skill}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-mono text-[#8ea296] uppercase">
+                      {cert.category}
+                    </span>
+                    {cert.verificationUrl && (
+                      <a
+                        href={cert.verificationUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onMouseEnter={() => doomsdayAudio.playHover()}
+                        onClick={() => doomsdayAudio.playClick()}
+                        className="px-2.5 py-1 rounded border border-emerald-500/30 bg-[#02130a] text-[11px] font-mono text-[#00ff66] hover:border-[#00ff66] hover:bg-[#00df81] hover:text-[#021008] font-bold flex items-center gap-1 transition-all"
+                      >
+                        <span>Verify</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
-
-              {/* Bottom Verification Footer */}
-              <div className="pt-4 border-t border-wood-light/30 flex items-center justify-between relative z-10">
-                <span className="text-[10px] font-mono text-ink-wash font-semibold">
-                  {cert.category}
-                </span>
-                {cert.verificationUrl && (
-                  <a
-                    href={cert.verificationUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="wooden-plaque-light px-2.5 py-1 rounded text-xs font-serif text-ink-deep flex items-center gap-1 transition-all font-bold border border-wood-light/60 hover:brightness-105 shadow-2xs"
-                  >
-                    <span className="font-calligraphy">Verify Scroll</span>
-                    <ExternalLink className="w-3 h-3 text-hanko" />
-                  </a>
-                )}
-              </div>
-            </motion.div>
-
-            {/* Bottom Wooden Roller Spindle */}
-            <div className="flex items-center justify-between -mt-1 px-2 z-20">
-              <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-              <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs relative flex items-center justify-center">
-                <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-hanko/70 to-transparent" />
-              </div>
-              <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-            </div>
-          </div>
+            </DoomTiltCard>
+          </motion.div>
         ))}
       </div>
     </section>

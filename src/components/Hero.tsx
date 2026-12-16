@@ -1,210 +1,260 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { 
-  ArrowDown, 
-  FileText, 
-  Copy, 
-  Check, 
+import {
+  ArrowDown,
+  FileText,
+  Copy,
+  Check,
   Database,
   Code2,
-  Scroll,
-  ShieldCheck,
-  Sparkles
+  Award,
+  GraduationCap
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./Icons";
-import { KuramaAvatar, NarutoAvatar } from "./ShinobiCharacters";
-import { HankoStamp } from "./TraditionalElements";
 import { useZeroGravity } from "../context/ZeroGravityContext";
 import { resumeData } from "../data/resumeData";
 import { TelemetryTerminal } from "./TelemetryTerminal";
+import { DoctorDoomSilhouette } from "./DoctorDoomSilhouette";
+import { DecryptText } from "./DoomsdayText";
+import { doomsdayAudio } from "../utils/doomsdayAudio";
 
 export const Hero: React.FC = () => {
-  const { setIsResumeOpen, showToast, triggerChakraConfetti } = useZeroGravity();
+  const { setIsResumeOpen, showToast } = useZeroGravity();
   const [roleIndex, setRoleIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
 
-  const shinobiRoles = [
-    "B.Tech CSE (Artificial Intelligence) · Senjutsu Scholar",
-    "Master of Java, Python & Relational Sealing Formulas (DBMS)",
-    "Full-Stack Architect of High-Velocity Ninjutsu Systems",
-    "Cloud Architecture Practitioner · AWS Simulation Certified"
-  ];
+  const roles = resumeData.personal.roles;
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % shinobiRoles.length);
-    }, 3600);
+      setRoleIndex((prev) => (prev + 1) % roles.length);
+    }, 3200);
     return () => clearInterval(timer);
-  }, [shinobiRoles.length]);
+  }, [roles.length]);
+
+  useEffect(() => {
+    const handleMove = (e: MouseEvent) => {
+      setMouseOffset({
+        x: (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2,
+        y: (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2,
+      });
+    };
+    window.addEventListener("mousemove", handleMove, { passive: true });
+    return () => window.removeEventListener("mousemove", handleMove);
+  }, []);
 
   const copyEmail = () => {
+    doomsdayAudio.playClick();
     navigator.clipboard.writeText(resumeData.personal.email);
     setCopied(true);
-    showToast(`Summoned carrier pigeon with email: ${resumeData.personal.email}`, "chakra");
+    showToast(`EMAIL COPIED // ${resumeData.personal.email}`, "success");
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <section id="hero" className="relative min-h-screen pt-32 pb-20 flex flex-col justify-center px-4 md:px-8 max-w-7xl mx-auto select-none">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        
-        {/* Left Column: Traditional Calligraphy Identity & Shinobi Scrolls */}
+    <section
+      id="hero"
+      className="relative min-h-screen pt-32 pb-20 flex flex-col justify-center px-4 md:px-10 xl:px-16 max-w-7xl mx-auto w-full overflow-hidden"
+    >
+      {/* Dramatic Doctor Doom Armored Silhouette & Mystic Aura Backdrop */}
+      <DoctorDoomSilhouette mouseOffset={mouseOffset} />
+
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        {/* Left Column: Core Identity & Doomsday HUD Typography */}
         <div className="lg:col-span-7 flex flex-col items-start space-y-6">
-          
-          {/* Konoha Live Availability Plaque */}
+          {/* Live Availability Pill */}
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md washi-parchment border border-wood-light/60 shadow-sm"
+            transition={{ duration: 0.45 }}
+            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-md border border-emerald-500/35 bg-[#02130a]/85 text-[#00df81] text-[11px] font-mono tracking-wider uppercase shadow-[0_0_20px_rgba(0,223,129,0.16)]"
           >
-            <HankoStamp kanji="葉" size="sm" variant="circle" />
-            <span className="font-serif text-xs font-bold text-ink-deep tracking-wide">
-              木ノ葉隠れの里 · Ready for S-Rank AI & Software Engineering Missions
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00ff66] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00ff66]" />
             </span>
+            <span className="font-semibold">{resumeData.personal.statusBadge}</span>
           </motion.div>
 
-          {/* High-Impact Name Header in Dark Brown Ink-Brush Calligraphy */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="space-y-3"
-          >
-            <div className="text-xs font-calligraphy text-hanko font-bold tracking-widest uppercase flex items-center gap-2">
-              <span>忍道 · 火の意志 (Will of Fire)</span>
-              <span className="w-8 h-0.5 bg-hanko/40 inline-block" />
+          {/* Futuristic Display Heading with Glitch-Decrypt & Emerald Sweep */}
+          <div className="space-y-3">
+            <div className="text-[11px] font-mono text-[#8ea296] tracking-[0.22em] uppercase flex items-center gap-2">
+              <span className="text-[#00df81]">SECTOR 01 //</span>
+              <DecryptText
+                text="IDENTITY & COMMAND OVERVIEW"
+                triggerOnView={false}
+                speedMs={20}
+              />
             </div>
 
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight font-calligraphy text-ink-950 leading-tight">
-              Hi, I'm <span className="text-ink-deep underline decoration-wood-cap/60 decoration-wavy">Suryansh</span>
-              <br />
-              <span className="text-hanko relative inline-block">
-                Sharma
-                <span className="text-xs font-calligraphy text-wood-light opacity-80 ml-3 tracking-widest font-normal">
-                  (シュリヤンシュ)
-                </span>
-              </span>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight font-display text-white leading-[1.05] doom-text-glow">
+              <DecryptText
+                text={resumeData.personal.preferredName.toUpperCase()}
+                triggerOnView={false}
+                speedMs={35}
+                className="text-white"
+              />{" "}
+              <DecryptText
+                text="SHARMA"
+                triggerOnView={false}
+                delayMs={180}
+                speedMs={38}
+                className="doom-energy-sweep"
+              />
             </h1>
 
-            {/* Morphing Subtitle Styled as Sumi Ink Brush Script */}
-            <div className="h-9 flex items-center">
-              <span className="font-serif text-sm sm:text-base text-ink-wash font-semibold flex items-center gap-2">
-                <span className="text-hanko font-bold font-calligraphy">巻ノ</span>
+            {/* Morphing Subtitle */}
+            <div className="h-8 flex items-center">
+              <span className="font-mono text-sm sm:text-base text-[#00df81] font-medium flex items-center gap-2">
+                <span className="text-[#00ff66] font-bold">&gt;_</span>
                 <motion.span
                   key={roleIndex}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.3 }}
-                  className="text-ink-deep font-bold"
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28 }}
+                  className="text-[#e5e7eb]"
                 >
-                  {shinobiRoles[roleIndex]}
+                  {roles[roleIndex]}
                 </motion.span>
-                <span className="animate-pulse text-hanko font-extrabold">|</span>
+                <span className="animate-pulse text-[#00ff66] font-bold">|</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Career Objective Card with Tactical Corner Bracket */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.16 }}
+            onMouseEnter={() => doomsdayAudio.playHover()}
+            className="relative p-4 rounded-lg border border-white/[0.08] hover:border-[#00df81]/45 bg-[#111412]/80 backdrop-blur-md max-w-2xl doom-border-beam transition-colors"
+          >
+            <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00df81]" />
+            <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00df81]" />
+            <p className="text-[#e5e7eb] text-sm sm:text-base leading-relaxed font-sans">
+              {resumeData.personal.careerObjective}
+            </p>
+          </motion.div>
+
+          {/* Key Metric Modules */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.24 }}
+            className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-2xl pt-1"
+          >
+            <div
+              onMouseEnter={() => doomsdayAudio.playHover()}
+              className="p-3 rounded-lg doom-card doom-border-beam flex flex-col"
+            >
+              <span className="text-[10px] font-mono text-[#8ea296] uppercase flex items-center gap-1.5">
+                <Code2 className="w-3.5 h-3.5 text-[#00df81]" /> Disciplines
+              </span>
+              <span className="text-white font-bold font-heading text-sm mt-1">
+                {resumeData.personal.stats[0].value}
+              </span>
+            </div>
+
+            <div
+              onMouseEnter={() => doomsdayAudio.playHover()}
+              className="p-3 rounded-lg doom-card doom-border-beam flex flex-col"
+            >
+              <span className="text-[10px] font-mono text-[#8ea296] uppercase flex items-center gap-1.5">
+                <Database className="w-3.5 h-3.5 text-[#00df81]" /> Languages
+              </span>
+              <span className="text-white font-bold font-heading text-sm mt-1">
+                {resumeData.personal.stats[1].value}
+              </span>
+            </div>
+
+            <div
+              onMouseEnter={() => doomsdayAudio.playHover()}
+              className="p-3 rounded-lg doom-card doom-border-beam flex flex-col"
+            >
+              <span className="text-[10px] font-mono text-[#8ea296] uppercase flex items-center gap-1.5">
+                <Award className="w-3.5 h-3.5 text-[#00df81]" /> Credentials
+              </span>
+              <span className="text-[#00ff66] font-bold font-heading text-sm mt-1">
+                {resumeData.personal.stats[2].value}
+              </span>
+            </div>
+
+            <div
+              onMouseEnter={() => doomsdayAudio.playHover()}
+              className="p-3 rounded-lg doom-card doom-border-beam flex flex-col"
+            >
+              <span className="text-[10px] font-mono text-[#8ea296] uppercase flex items-center gap-1.5">
+                <GraduationCap className="w-3.5 h-3.5 text-[#00df81]" /> Cohort
+              </span>
+              <span className="text-white font-bold font-heading text-sm mt-1">
+                {resumeData.personal.stats[3].value}
               </span>
             </div>
           </motion.div>
 
-          {/* Career Objective in Elegant Literary Serif Typography */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-ink-charcoal text-sm sm:text-base leading-relaxed max-w-2xl font-serif bg-[#F5ECD7]/60 p-3.5 rounded-lg border-l-2 border-hanko shadow-2xs"
-          >
-            {resumeData.personal.careerObjective}
-          </motion.p>
-
-          {/* Shinobi Core Elements Styled as Rustic Wooden Plaques (Ema) */}
+          {/* Action CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-2xl py-2"
+            transition={{ duration: 0.55, delay: 0.32 }}
+            className="flex flex-wrap items-center gap-3 pt-2"
           >
-            <div className="wooden-plaque p-3 rounded-lg flex flex-col justify-between shadow-plaque">
-              <span className="text-[10px] font-mono text-amber-200/90 flex items-center gap-1">
-                <Code2 className="w-3 h-3 text-amber-300" /> Core Nature
-              </span>
-              <span className="text-parchment-100 font-bold font-serif text-sm mt-1">Java & Python</span>
-            </div>
-
-            <div className="wooden-plaque p-3 rounded-lg flex flex-col justify-between shadow-plaque">
-              <span className="text-[10px] font-mono text-amber-200/90 flex items-center gap-1">
-                <Database className="w-3 h-3 text-amber-300" /> Sealing Formula
-              </span>
-              <span className="text-parchment-100 font-bold font-serif text-sm mt-1">SQL & 3NF DBMS</span>
-            </div>
-
-            <div className="wooden-plaque p-3 rounded-lg flex flex-col justify-between shadow-plaque">
-              <span className="text-[10px] font-mono text-amber-200/90 flex items-center gap-1">
-                <Scroll className="w-3 h-3 text-amber-300" /> Sealed Scrolls
-              </span>
-              <span className="text-parchment-100 font-bold font-serif text-sm mt-1">6 Verified</span>
-            </div>
-
-            <div className="wooden-plaque p-3 rounded-lg flex flex-col justify-between shadow-plaque">
-              <span className="text-[10px] font-mono text-amber-200/90 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-amber-300" /> Ninja Academy
-              </span>
-              <span className="text-parchment-100 font-bold font-serif text-sm mt-1">CSE (AI) '27</span>
-            </div>
-          </motion.div>
-
-          {/* Action CTAs: Wooden Plaques & Hanko Triggers */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex flex-wrap items-center gap-3.5 pt-2"
-          >
-            {/* Primary Explore Missions Plaque */}
+            {/* Primary Neon Emerald CTA */}
             <a
               href="#projects"
-              className="wooden-plaque px-6 py-3 rounded-lg text-parchment-100 font-serif text-xs font-bold border-2 border-wood-cap shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 group"
+              onMouseEnter={() => doomsdayAudio.playHover()}
+              onClick={() => doomsdayAudio.playClick()}
+              className="px-5 py-3 rounded-lg border-2 border-[#00df81] bg-[#00df81] text-[#021008] font-mono text-xs font-bold uppercase tracking-wider hover:bg-white hover:border-white hover:text-black shadow-[0_0_22px_rgba(0,223,129,0.32)] active:scale-[0.98] transition-all flex items-center gap-2 group doom-border-beam"
             >
-              <HankoStamp kanji="任" size="sm" variant="circle" className="w-4 h-4 text-[9px] border-amber-300 text-amber-200 bg-transparent shadow-none" />
-              <span className="font-calligraphy text-sm tracking-wide">Explore Missions</span>
-              <ArrowDown className="w-3.5 h-3.5 text-amber-300 group-hover:translate-y-0.5 transition-transform" />
+              <span>Explore Work</span>
+              <ArrowDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform" />
             </a>
 
-            {/* Summon Resume Scroll */}
+            {/* Secondary Resume Modal CTA */}
             <button
-              onClick={() => setIsResumeOpen(true)}
-              className="wooden-plaque-light px-5 py-3 rounded-lg text-ink-deep font-serif text-xs font-bold border border-wood-light hover:brightness-105 active:scale-95 transition-all flex items-center gap-2 shadow-sm"
+              onMouseEnter={() => doomsdayAudio.playHover()}
+              onClick={() => {
+                doomsdayAudio.playClick();
+                setIsResumeOpen(true);
+              }}
+              className="px-5 py-3 rounded-lg border border-emerald-400/35 bg-[#041a0f]/85 text-white font-mono text-xs font-bold uppercase tracking-wider hover:border-[#00df81] hover:bg-[#00df81]/15 hover:shadow-[0_0_18px_rgba(0,223,129,0.2)] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer doom-border-beam"
             >
-              <FileText className="w-3.5 h-3.5 text-hanko" />
-              <span className="font-calligraphy text-sm">Summon Resume Scroll</span>
+              <FileText className="w-3.5 h-3.5 text-[#00df81]" />
+              <span>Download Resume</span>
             </button>
 
-            {/* Fast Email Copy with Hanko Feedback */}
+            {/* Copy Email CTA */}
             <button
+              onMouseEnter={() => doomsdayAudio.playHover()}
               onClick={copyEmail}
-              className="px-4 py-3 rounded-lg washi-parchment border border-wood-light/60 text-ink-charcoal font-serif text-xs hover:border-hanko transition-all flex items-center gap-2 shadow-2xs"
+              className="px-4 py-3 rounded-lg border border-white/[0.12] bg-[#111412]/90 text-[#e5e7eb] font-mono text-xs font-semibold uppercase tracking-wider hover:border-[#00df81]/60 hover:text-[#00ff66] transition-all flex items-center gap-2 cursor-pointer"
               title="Copy email to clipboard"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-konoha-moss" />
-                  <span className="text-konoha-moss font-bold font-calligraphy">Pigeon Dispatched!</span>
+                  <Check className="w-3.5 h-3.5 text-[#00ff66]" />
+                  <span className="text-[#00ff66]">Copied!</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-ink-wash" />
-                  <span className="font-serif">Carrier Pigeon</span>
+                  <Copy className="w-3.5 h-3.5 text-[#00df81]" />
+                  <span>Copy Email</span>
                 </>
               )}
             </button>
 
-            {/* External Social Profiles */}
-            <div className="flex items-center gap-2 pl-2">
+            {/* Social Profile Links */}
+            <div className="flex items-center gap-2 pl-1">
               <a
                 href={resumeData.personal.github}
                 target="_blank"
                 rel="noreferrer"
-                className="p-3 rounded-lg washi-parchment border border-wood-light/60 text-ink-deep hover:text-hanko hover:border-hanko transition-all shadow-2xs flex items-center justify-center"
-                title="GitHub Ninja Profile"
+                onMouseEnter={() => doomsdayAudio.playHover()}
+                onClick={() => doomsdayAudio.playClick()}
+                className="p-3 rounded-lg border border-white/[0.12] bg-[#111412] text-[#8ea296] hover:text-[#00ff66] hover:border-[#00df81]/60 transition-all flex items-center justify-center"
+                title="GitHub Profile"
               >
                 <GithubIcon className="w-4 h-4" />
               </a>
@@ -212,7 +262,9 @@ export const Hero: React.FC = () => {
                 href={resumeData.personal.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="p-3 rounded-lg washi-parchment border border-wood-light/60 text-ink-deep hover:text-chakra-rasengan hover:border-wood-cap transition-all shadow-2xs flex items-center justify-center"
+                onMouseEnter={() => doomsdayAudio.playHover()}
+                onClick={() => doomsdayAudio.playClick()}
+                className="p-3 rounded-lg border border-white/[0.12] bg-[#111412] text-[#8ea296] hover:text-[#00ff66] hover:border-[#00df81]/60 transition-all flex items-center justify-center"
                 title="LinkedIn Profile"
               >
                 <LinkedinIcon className="w-4 h-4" />
@@ -221,49 +273,9 @@ export const Hero: React.FC = () => {
           </motion.div>
         </div>
 
-        {/* Right Column: 3D Interactive Shinobi Codex Makimono & Partner Seal */}
-        <div className="lg:col-span-5 flex flex-col items-center gap-4">
+        {/* Right Column: 3D Interactive Telemetry Terminal */}
+        <div className="lg:col-span-5 flex flex-col items-center">
           <TelemetryTerminal />
-
-          {/* Naruto & Kurama Chakra Link Scroll */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="w-full max-w-md rounded-lg washi-parchment border border-wood-light/60 p-3.5 flex items-center justify-between gap-3 shadow-sm hover:border-hanko transition-all select-none"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex -space-x-2 items-center">
-                <div className="w-10 h-10 rounded-full border-2 border-amber-500 bg-[#FAF1E3] flex items-center justify-center p-0.5 shadow-sm z-10">
-                  <NarutoAvatar className="w-8 h-8" />
-                </div>
-                <div className="w-10 h-10 rounded-full border-2 border-hanko bg-[#FAF1E3] flex items-center justify-center p-0.5 shadow-sm">
-                  <KuramaAvatar className="w-8 h-8" />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-ink-deep font-serif">Naruto & Kurama Link</span>
-                  <HankoStamp kanji="九尾" size="sm" className="w-5 h-5 text-[8px] border-hanko text-hanko" />
-                </div>
-                <p className="text-[11px] font-calligraphy text-hanko mt-0.5">
-                  "I never give up, dattebayo!" (決して諦めない)
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => {
-                showToast("Nine-Tails Senjutsu Unleashed! Dattebayo!", "chakra");
-                triggerChakraConfetti();
-              }}
-              className="p-2 rounded-lg wooden-plaque border border-wood-cap text-amber-200 hover:brightness-110 transition-all shadow-sm shrink-0"
-              title="Unleash Senjutsu Embers"
-            >
-              <Sparkles className="w-4 h-4 text-amber-300" />
-            </button>
-          </motion.div>
         </div>
       </div>
     </section>

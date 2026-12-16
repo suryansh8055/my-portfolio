@@ -1,12 +1,13 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import confetti from "canvas-confetti";
 import type { Project } from "../data/resumeData";
+import { doomsdayAudio } from "../utils/doomsdayAudio";
 
 interface ToastInfo {
   id: string;
   message: string;
-  type?: 'success' | 'info' | 'cyan' | 'chakra';
+  type?: 'success' | 'info';
 }
 
 interface ZeroGravityContextType {
@@ -19,9 +20,9 @@ interface ZeroGravityContextType {
   selectedProject: Project | null;
   setSelectedProject: (project: Project | null) => void;
   toasts: ToastInfo[];
-  showToast: (message: string, type?: 'success' | 'info' | 'cyan' | 'chakra') => void;
+  showToast: (message: string, type?: 'success' | 'info') => void;
   removeToast: (id: string) => void;
-  triggerChakraConfetti: () => void;
+  triggerDoomBurst: () => void;
 }
 
 const ZeroGravityContext = createContext<ZeroGravityContextType | undefined>(undefined);
@@ -32,9 +33,11 @@ export const ZeroGravityProvider: React.FC<{ children: ReactNode }> = ({ childre
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [toasts, setToasts] = useState<ToastInfo[]>([]);
+  const toastCounterRef = useRef(0);
 
-  const showToast = (message: string, type: 'success' | 'info' | 'cyan' | 'chakra' = 'chakra') => {
-    const id = Math.random().toString(36).substring(2, 9);
+  const showToast = (message: string, type: 'success' | 'info' = 'success') => {
+    toastCounterRef.current += 1;
+    const id = `toast-${toastCounterRef.current}`;
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       removeToast(id);
@@ -45,23 +48,25 @@ export const ZeroGravityProvider: React.FC<{ children: ReactNode }> = ({ childre
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const triggerChakraConfetti = () => {
+  const triggerDoomBurst = () => {
     confetti({
-      particleCount: 85,
+      particleCount: 75,
       spread: 70,
-      origin: { y: 0.8 },
-      colors: ['#FF7A00', '#FF4500', '#00F2FE', '#10B981', '#FBBF24', '#EF4444']
+      origin: { y: 0.82 },
+      colors: ['#00ff66', '#00df81', '#10b981', '#e5e7eb', '#064e3b']
     });
   };
 
   const toggleZeroG = () => {
+    doomsdayAudio.playClick();
     setIsZeroG((prev) => {
       const next = !prev;
       if (next) {
-        showToast("🔥 Sage Chakra Activated! Jutsu badges & scrolls are now throwable!", "chakra");
-        triggerChakraConfetti();
+        showToast("ZERO-G OVERRIDE ENGAGED // Kinetic skill cards unlocked.", "success");
+        triggerDoomBurst();
+        doomsdayAudio.playPowerUp();
       } else {
-        showToast("🍃 Normal Chakra Restored. Sealing formula stabilized.", "info");
+        showToast("GRAVITY LOCK RESTORED // Tactical HUD matrix stabilized.", "info");
       }
       return next;
     });
@@ -81,7 +86,7 @@ export const ZeroGravityProvider: React.FC<{ children: ReactNode }> = ({ childre
         toasts,
         showToast,
         removeToast,
-        triggerChakraConfetti
+        triggerDoomBurst
       }}
     >
       {children}

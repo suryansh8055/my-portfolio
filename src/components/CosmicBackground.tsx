@@ -1,273 +1,357 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { LeafVillageIcon } from "./Icons";
+import { HudCrosshairIcon } from "./Icons";
+import { doomsdayAudio, type DoomsdayAssetManifest } from "../utils/doomsdayAudio";
 
-// Drifting leaf definition
-interface DriftingLeaf {
-  id: number;
+interface SpriteEmber {
   x: number;
-  size: number;
-  delay: number;
-  duration: number;
-  rotation: number;
-  color: string;
+  y: number;
+  r: number;
+  vy: number;
+  vx: number;
+  ph: number;
+  a: number;
+}
+
+interface EnergyArc {
+  points: { x: number; y: number }[];
+  alpha: number;
+  decay: number;
 }
 
 export const CosmicBackground: React.FC = () => {
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
-  const [leaves, setLeaves] = useState<DriftingLeaf[]>([]);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mouseNormRef = useRef({ x: 0, y: 0 });
+  const [cursorGlow, setCursorGlow] = useState(() => ({
+    x: typeof window !== "undefined" ? window.innerWidth * 0.7 : 800,
+    y: typeof window !== "undefined" ? window.innerHeight * 0.3 : 260,
+  }));
+  const [bgDrift, setBgDrift] = useState({ x: 0, y: 0 });
+  const [assets, setAssets] = useState<DoomsdayAssetManifest>({
+    video: false,
+    image: true,
+    audio: true,
+  });
 
+  // Check asset manifest cleanly so zero 404 console errors ever occur
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
+    let active = true;
+    fetch("./doomsday-manifest.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: DoomsdayAssetManifest | null) => {
+        if (!active || !data) return;
+        setAssets(data);
+        doomsdayAudio.setHasCustomMp3(Boolean(data.audio));
+      })
+      .catch(() => {
+        // Manifest optional
+      });
+    return () => {
+      active = false;
     };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
+  // Replicate exact Hacknovate 8.0 mouse parallax (.bg-drift) + .cursor-glow tracking
   useEffect(() => {
-    const leafColors = ["#2F4F38", "#8B5628", "#A86612", "#42694E", "#B92E15"];
-    const leafItems: DriftingLeaf[] = Array.from({ length: 16 }).map((_, i) => ({
-      id: i,
-      x: (i * 6.5 + (Math.random() * 4)) % 100,
-      size: 16 + (i % 3) * 6,
-      delay: i * 0.9,
-      duration: 16 + (i % 5) * 4,
-      rotation: (i * 40) % 360,
-      color: leafColors[i % leafColors.length],
-    }));
-    setLeaves(leafItems);
+    const handlePointerMove = (e: PointerEvent) => {
+      const nx = e.clientX / Math.max(window.innerWidth, 1) - 0.5;
+      const ny = e.clientY / Math.max(window.innerHeight, 1) - 0.5;
+      mouseNormRef.current = { x: nx, y: ny };
+      setBgDrift({ x: -(nx * 16), y: -(ny * 12) });
+      setCursorGlow({ x: e.clientX, y: e.clientY });
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    return () => window.removeEventListener("pointermove", handlePointerMove);
+  }, []);
+
+  // Replicate Hacknovate 8.0 Offscreen Radial Sprite Particle Canvas + Subtle Mystic Lightning Arcs
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Pre-render exact 64x64 glowing #00df81 sprite (Hacknovate 8.0 engine)
+    const sprite = document.createElement("canvas");
+    sprite.width = 64;
+    sprite.height = 64;
+    const sCtx = sprite.getContext("2d");
+    if (sCtx) {
+      const grad = sCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, "rgba(0,223,129,1)");
+      grad.addColorStop(0.2, "rgba(0,223,129,0.5)");
+      grad.addColorStop(0.55, "rgba(0,223,129,0.12)");
+      grad.addColorStop(1, "rgba(0,223,129,0)");
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, 64, 64);
+    }
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let particles: SpriteEmber[] = [];
+    const arcs: EnergyArc[] = [];
+    let nextArcFrame = 110;
+    let frameCount = 0;
+    let rafId = 0;
+
+    const createEmber = (randomY: boolean): SpriteEmber => ({
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : height + 20,
+      r: 2.4 * Math.random() + 0.8,
+      vy: 0.35 * Math.random() + 0.14,
+      vx: (Math.random() - 0.45) * 0.16,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.6 * Math.random() + 0.25,
+    });
+
+    const spawnArc = () => {
+      const startX = Math.random() * width;
+      const startY = Math.random() * (height * 0.5);
+      const pts: { x: number; y: number }[] = [{ x: startX, y: startY }];
+      let cx = startX;
+      let cy = startY;
+      const segments = 6 + Math.floor(Math.random() * 5);
+      for (let i = 0; i < segments; i++) {
+        cx += (Math.random() - 0.5) * 90;
+        cy += 24 + Math.random() * 44;
+        pts.push({ x: cx, y: cy });
+      }
+      arcs.push({
+        points: pts,
+        alpha: 0.38,
+        decay: 0.018 + Math.random() * 0.014,
+      });
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "lighter";
+
+      const mx = mouseNormRef.current.x;
+      const my = mouseNormRef.current.y;
+
+      for (const p of particles) {
+        const fadeTop = Math.min(1, Math.max(0, (p.y / Math.max(height, 1)) * 1.6));
+        ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(3 * p.ph)) * fadeTop;
+        const size = 10 * p.r;
+        const px = p.x + mx * -12;
+        const py = p.y + my * -10;
+        ctx.drawImage(sprite, px - size / 2, py - size / 2, size, size);
+      }
+      ctx.globalAlpha = 1;
+
+      // Subtle lightning arcs
+      for (let i = arcs.length - 1; i >= 0; i--) {
+        const arc = arcs[i];
+        ctx.strokeStyle = `rgba(0, 255, 102, ${arc.alpha})`;
+        ctx.lineWidth = 1.3;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "rgba(0, 255, 102, 0.75)";
+        ctx.beginPath();
+        arc.points.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        arc.alpha -= arc.decay;
+        if (arc.alpha <= 0) arcs.splice(i, 1);
+      }
+      ctx.shadowBlur = 0;
+    };
+
+    const loop = () => {
+      frameCount++;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.ph += 0.02;
+        p.y -= p.vy;
+        p.x += p.vx + 0.2 * Math.sin(p.ph);
+        if (p.y < -20) particles[i] = createEmber(false);
+      }
+
+      if (frameCount >= nextArcFrame) {
+        spawnArc();
+        nextArcFrame = frameCount + 160 + Math.floor(Math.random() * 200);
+      }
+
+      draw();
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(72, (width * height) / 24000));
+      particles = Array.from({ length: count }, () => createEmber(true));
+      if (reducedMotion) draw();
+    };
+
+    const handleVisibility = () => {
+      window.cancelAnimationFrame(rafId);
+      if (!document.hidden && !reducedMotion) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", handleVisibility);
+    if (!reducedMotion) {
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none">
-      {/* 1. Ancient Japanese Washi Parchment Paper Base */}
-      <div 
-        className="absolute inset-0"
-        style={{
-          backgroundColor: "#EDE1C9",
-          backgroundImage: `
-            radial-gradient(circle at 20% 20%, rgba(245, 236, 215, 0.9) 0%, transparent 50%),
-            radial-gradient(circle at 80% 30%, rgba(217, 196, 156, 0.4) 0%, transparent 60%),
-            radial-gradient(circle at 40% 80%, rgba(210, 185, 140, 0.45) 0%, transparent 55%),
-            linear-gradient(to bottom, #F5ECD7 0%, #EDE0C8 50%, #E2CEAA 100%)
-          `
-        }}
-      />
-
-      {/* 2. Interactive Sumi-e Ink-Wash / Chakra Spotlight following cursor */}
-      <div
-        className="absolute w-[500px] h-[500px] rounded-full blur-[100px] opacity-20 transition-all duration-300 ease-out pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle, rgba(185, 46, 21, 0.4) 0%, rgba(139, 86, 40, 0.25) 50%, transparent 70%)',
-          left: `${mousePos.x - 250}px`,
-          top: `${mousePos.y - 250}px`,
-        }}
-      />
-
-      {/* 3. Distant Watercolor Mist & Mountain Layers (Ghibli & Sumi-e Wash) */}
-      <div className="absolute inset-0 opacity-45 pointer-events-none">
-        <svg
-          viewBox="0 0 1440 900"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full object-cover"
-          preserveAspectRatio="none"
+    <>
+      {/* Exact Hacknovate 8.0 .bg-stack Fixed Atmospheric Background */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 2.0, ease: "easeOut" }}
+        className="bg-stack pointer-events-none fixed inset-0 z-0 isolate overflow-hidden bg-[#020504]"
+      >
+        {/* .bg-drift Mouse-Parallax Downloaded Wallpaper / Optional Video Layer */}
+        <div
+          className="bg-drift absolute inset-[-24px] transition-transform duration-700 ease-out"
+          style={{
+            transform: `translate3d(${bgDrift.x}px, ${bgDrift.y}px, 0)`,
+          }}
         >
-          <defs>
-            {/* Distant Mountain Indigo/Sage Wash */}
-            <linearGradient id="mistMountainGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#4A5C6B" stopOpacity="0.35" />
-              <stop offset="50%" stopColor="#6C7F8C" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="#EDE1C9" stopOpacity="0" />
-            </linearGradient>
+          {assets.video ? (
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              src="./assets/doomsday-bg.mp4"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="bg-img w-full h-full object-cover object-center opacity-[0.75] brightness-[0.85] contrast-[1.15] grayscale"
+            />
+          ) : assets.image ? (
+            <motion.img
+              src="./assets/doomsday-bg.jpg"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              initial={{ scale: 1.1 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 3.0, ease: "easeOut" }}
+              className="bg-img w-full h-full object-cover object-center opacity-[0.75] brightness-[0.85] contrast-[1.15] grayscale"
+            />
+          ) : null}
+        </div>
 
-            {/* Midground Sage Hills */}
-            <linearGradient id="mistMountainGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#3B5244" stopOpacity="0.4" />
-              <stop offset="70%" stopColor="#556E5D" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="#EDE1C9" stopOpacity="0" />
-            </linearGradient>
+        {/* Exact Hacknovate Emerald Tint Overlays */}
+        <div className="absolute inset-0 bg-[#0b8f58] opacity-[0.8] mix-blend-color" />
+        <div className="absolute inset-0 bg-[#010805]/40" />
 
-            {/* Sumi ink cliff stone */}
-            <linearGradient id="hokageSumiGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#3E2A1C" stopOpacity="0.65" />
-              <stop offset="40%" stopColor="#4D3523" stopOpacity="0.55" />
-              <stop offset="85%" stopColor="#694C35" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#EDE1C9" stopOpacity="0.1" />
-            </linearGradient>
+        {/* Tactical Metallic Grid Parallax Layer */}
+        <div
+          className="absolute -inset-6 tactical-grid opacity-55 transition-transform duration-500 ease-out"
+          style={{
+            transform: `translate3d(${bgDrift.x * 0.6}px, ${bgDrift.y * 0.6}px, 0)`,
+          }}
+        />
 
-            {/* Village Roof Tiles Sepia */}
-            <linearGradient id="roofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#2E1C11" stopOpacity="0.75" />
-              <stop offset="100%" stopColor="#4E3221" stopOpacity="0.5" />
-            </linearGradient>
-          </defs>
-
-          {/* Distant Layer 1: Whispering Cloud Peaks */}
-          <path
-            d="M0 320 
-               Q 180 220, 360 260 
-               Q 540 180, 720 230 
-               Q 900 160, 1080 210 
-               Q 1260 170, 1440 220 
-               L 1440 600 L 0 600 Z"
-            fill="url(#mistMountainGrad1)"
-          />
-
-          {/* Layer 2: Pine Ridge Mist (Midground) */}
-          <path
-            d="M0 400 
-               Q 220 300, 440 340 
-               Q 660 270, 880 320 
-               Q 1100 280, 1320 310 
-               L 1440 330 L 1440 700 L 0 700 Z"
-            fill="url(#mistMountainGrad2)"
-          />
-        </svg>
-      </div>
-
-      {/* 4. Detailed Sumi-e Hokage Rock Monument & Village Horizon (Bottom/Mid View) */}
-      <div className="absolute bottom-0 left-0 right-0 h-[380px] sm:h-[480px] pointer-events-none flex items-end">
-        <svg
-          viewBox="0 0 1440 480"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full object-cover object-bottom"
-          preserveAspectRatio="none"
-        >
-          {/* Main Hokage Rock Cliff Base */}
-          <path
-            d="M0 160 
-               C 120 130, 240 110, 360 125 
-               C 420 85, 480 80, 540 100 
-               C 620 65, 700 70, 780 95 
-               C 860 60, 940 55, 1020 85 
-               C 1120 70, 1220 80, 1320 105 
-               L 1440 130 L 1440 480 L 0 480 Z"
-            fill="url(#hokageSumiGrad)"
-            opacity="0.55"
-          />
-
-          {/* Sumi-e Carved Hokage Faces (Hashirama, Tobirama, Hiruzen, Minato) */}
-          {/* 1. Hashirama Senju Face Contours */}
-          <g stroke="#26170D" strokeWidth="2" strokeLinecap="round" opacity="0.65" fill="none">
-            <path d="M220 145 C 240 160, 245 190, 240 215" />
-            <path d="M230 170 Q 250 175, 260 170" />
-            <path d="M225 195 Q 245 205, 265 195" />
-            {/* Long Hair Strands */}
-            <path d="M195 130 Q 185 180, 190 225 M205 135 Q 200 175, 202 210" strokeWidth="1.5" />
-          </g>
-
-          {/* 2. Tobirama Senju Face Contours (Happuri Headpiece) */}
-          <g stroke="#26170D" strokeWidth="2" strokeLinecap="round" opacity="0.65" fill="none">
-            <path d="M470 135 C 490 150, 495 180, 490 205" />
-            <path d="M475 160 Q 495 165, 510 160" />
-            <path d="M470 185 Q 495 195, 515 185" />
-            {/* Happuri Armor Cheek Guards */}
-            <path d="M455 130 L 460 185 L 475 195" strokeWidth="2.5" />
-            <path d="M525 130 L 520 185 L 505 195" strokeWidth="2.5" />
-          </g>
-
-          {/* 3. Hiruzen Sarutobi Face Contours (Hat & Beard) */}
-          <g stroke="#26170D" strokeWidth="2" strokeLinecap="round" opacity="0.65" fill="none">
-            <path d="M720 130 C 740 145, 745 175, 740 200" />
-            <path d="M725 155 Q 745 160, 758 155" />
-            <path d="M720 180 Q 740 190, 760 180" />
-            {/* Small pointed chin goatee */}
-            <path d="M735 202 L 740 215 L 745 202" />
-          </g>
-
-          {/* 4. Minato Namikaze Face Contours (Spiky Hair Sweep) */}
-          <g stroke="#26170D" strokeWidth="2.2" strokeLinecap="round" opacity="0.75" fill="none">
-            <path d="M960 120 C 985 135, 990 170, 985 195" />
-            <path d="M965 145 Q 985 150, 1005 145" />
-            <path d="M960 170 Q 985 180, 1010 170" />
-            {/* Spiky hair silhouette atop cliff */}
-            <path d="M930 100 L 950 120 L 940 90 L 970 115 L 980 80 L 1005 110 L 1020 85 L 1030 115" strokeWidth="3" />
-          </g>
-
-          {/* 5. Traditional Konohagakure Village Rooftops & Lanterns (Foreground Silhouette) */}
-          <g fill="url(#roofGrad)" opacity="0.75">
-            {/* House Group 1 (Left) */}
-            <polygon points="60,360 160,330 180,360 70,380" />
-            <rect x="75" y="375" width="90" height="75" fill="#3B2616" />
-            {/* House Group 2 (Center-Left) */}
-            <polygon points="260,370 380,335 410,370 280,395" />
-            <rect x="285" y="388" width="105" height="72" fill="#332012" />
-            {/* Pagoda / Watchtower (Center) */}
-            <polygon points="590,320 640,300 690,320 640,325" />
-            <polygon points="595,350 640,335 685,350 640,355" />
-            <rect x="625" y="355" width="30" height="95" fill="#2E1C11" />
-            {/* House Group 3 (Center-Right) */}
-            <polygon points="760,365 890,330 920,365 790,395" />
-            <rect x="785" y="385" width="115" height="75" fill="#382314" />
-            {/* House Group 4 (Right) */}
-            <polygon points="1060,355 1190,325 1220,360 1090,385" />
-            <rect x="1085" y="375" width="115" height="85" fill="#332012" />
-          </g>
-
-          {/* Warm Amber Shoji Window Lantern Glow */}
-          <g fill="#F59E0B" opacity="0.6">
-            <rect x="95" y="395" width="18" height="22" rx="2" />
-            <rect x="315" y="405" width="22" height="25" rx="2" />
-            <rect x="632" y="380" width="16" height="18" rx="2" />
-            <rect x="815" y="405" width="22" height="25" rx="2" />
-            <rect x="1115" y="395" width="20" height="24" rx="2" />
-          </g>
-
-          {/* Elegant Pine Trees (Matsu) in Sumi-e Wash */}
-          <g fill="#253D2C" opacity="0.7">
-            {/* Left Pine */}
-            <ellipse cx="210" cy="350" rx="35" ry="12" />
-            <ellipse cx="225" cy="335" rx="25" ry="10" />
-            <ellipse cx="205" cy="320" rx="20" ry="8" />
-            <line x1="215" y1="355" x2="220" y2="420" stroke="#3E2716" strokeWidth="4" />
-
-            {/* Right Pine */}
-            <ellipse cx="1010" cy="340" rx="40" ry="14" />
-            <ellipse cx="1025" cy="325" rx="28" ry="10" />
-            <line x1="1015" y1="345" x2="1020" y2="415" stroke="#3E2716" strokeWidth="4.5" />
-          </g>
-        </svg>
-      </div>
-
-      {/* 5. Gently Drifting Autumn & Konoha Leaves across Viewport */}
-      {leaves.map((leaf) => (
+        {/* Exact Hacknovate 3 Floating Ambient Emerald Orbs */}
         <motion.div
-          key={leaf.id}
-          initial={{
-            x: `${leaf.x}vw`,
-            y: "-8vh",
-            rotate: leaf.rotation,
-            opacity: 0,
-          }}
-          animate={{
-            x: [`${leaf.x}vw`, `${(leaf.x + 10) % 100}vw`, `${(leaf.x - 6) % 100}vw`, `${leaf.x}vw`],
-            y: ["-4vh", "108vh"],
-            rotate: [leaf.rotation, leaf.rotation + 180, leaf.rotation + 360],
-            opacity: [0, 0.65, 0.7, 0],
-          }}
-          transition={{
-            duration: leaf.duration,
-            repeat: Infinity,
-            delay: leaf.delay,
-            ease: "easeInOut",
-          }}
-          className="absolute filter drop-shadow-[0_2px_4px_rgba(60,32,12,0.25)] pointer-events-none"
-          style={{ width: leaf.size, height: leaf.size, color: leaf.color }}
-        >
-          <LeafVillageIcon className="w-full h-full transform hover:scale-125" />
-        </motion.div>
-      ))}
+          animate={{ x: [0, -70, 50, 0], y: [0, 60, -40, 0], scale: [1, 1.18, 0.9, 1] }}
+          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
+          className="orb absolute -right-[8vw] -top-[18vh] h-[70vh] w-[70vh] rounded-full bg-[#00df81]/25 blur-[110px] mix-blend-screen will-change-transform"
+        />
+        <motion.div
+          animate={{ x: [0, 80, -45, 0], y: [0, -55, 45, 0], scale: [1, 0.9, 1.2, 1] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+          className="orb absolute -bottom-[22vh] -left-[10vw] h-[65vh] w-[65vh] rounded-full bg-[#0a7a4f]/30 blur-[120px] mix-blend-screen will-change-transform"
+        />
+        <motion.div
+          animate={{ x: [0, -45, 60, 0], y: [0, 35, -50, 0], scale: [1, 1.22, 0.92, 1] }}
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+          className="orb absolute left-[38vw] top-[30vh] h-[34vh] w-[34vh] rounded-full bg-[#00df81]/10 blur-[90px] mix-blend-screen will-change-transform"
+        />
 
-      {/* 6. Subtle Vintage Washi Deckled Border / Vignette */}
-      <div 
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          boxShadow: "inset 0 0 100px rgba(110, 75, 38, 0.25), inset 0 0 30px rgba(70, 40, 16, 0.15)"
-        }}
-      />
-    </div>
+        {/* Exact Hacknovate Rotating Conic Beams */}
+        <motion.div
+          animate={{ rotate: [0, 7, 0], opacity: [0.8, 0.45, 0.8] }}
+          transition={{
+            rotate: { duration: 14, repeat: Infinity, ease: "easeInOut" },
+            opacity: { duration: 5, repeat: Infinity, ease: "easeInOut" },
+          }}
+          style={{
+            transformOrigin: "70% 0%",
+            backgroundImage:
+              "conic-gradient(from 150deg at 70% 0%, transparent 0deg, rgba(0,223,129,0.15) 10deg, transparent 22deg, transparent 34deg, rgba(0,223,129,0.09) 46deg, transparent 58deg, transparent 70deg, rgba(0,223,129,0.06) 80deg, transparent 95deg)",
+            WebkitMaskImage: "linear-gradient(to bottom, black, transparent 80%)",
+            maskImage: "linear-gradient(to bottom, black, transparent 80%)",
+          }}
+          className="beams absolute -right-[10%] -top-[40%] h-[150%] w-[90%] mix-blend-screen blur-[6px]"
+        />
+
+        {/* Extracted Bottom Rocks Horizon Silhouette */}
+        <img
+          src="./assets/bottomRocks.webp"
+          alt=""
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+          className="absolute inset-x-0 bottom-0 w-full h-40 sm:h-56 object-cover object-bottom opacity-[0.28] grayscale brightness-75 pointer-events-none"
+        />
+
+        {/* HTML5 Canvas Particle Sprite & Arc Engine */}
+        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
+
+        {/* Exact Hacknovate .cursor-glow Spotlight */}
+        <div
+          className="cursor-glow absolute left-0 top-0 h-[480px] w-[480px] rounded-full mix-blend-screen transition-transform duration-300 ease-out"
+          style={{
+            backgroundImage: "radial-gradient(circle, rgba(0,223,129,0.14), transparent 65%)",
+            transform: `translate3d(${cursorGlow.x - 240}px, ${cursorGlow.y - 240}px, 0)`,
+          }}
+        />
+
+        {/* Fractal Noise Overlay & Radial Dark Vignette */}
+        <div
+          className="absolute inset-0 opacity-[0.07] mix-blend-overlay"
+          style={{
+            backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`,
+          }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(1,4,3,0.88)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#020504] to-transparent" />
+      </motion.div>
+
+      {/* Exact Outer Desktop HUD Viewport Frame */}
+      <div
+        aria-hidden="true"
+        className="hidden xl:block fixed top-5 left-5 right-5 bottom-5 border border-white/[0.16] rounded-xl pointer-events-none z-20"
+      >
+        <div className="absolute top-0 bottom-0 left-[44px] w-px bg-white/[0.16]" />
+        <div className="absolute top-[46px] left-0 right-0 h-px bg-white/[0.16]" />
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[44px] flex items-center justify-center text-white/45">
+          <HudCrosshairIcon className="w-5 h-auto" />
+        </div>
+        <div className="absolute bottom-4 left-0 w-[44px] flex justify-center">
+          <span className="w-2 h-2 rounded-full bg-[#00ff66] shadow-[0_0_10px_#00ff66] animate-pulse" />
+        </div>
+      </div>
+    </>
   );
 };

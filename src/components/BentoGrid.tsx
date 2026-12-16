@@ -1,25 +1,25 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { 
-  GraduationCap, 
-  MapPin, 
-  Clock, 
-  ShieldCheck, 
+import {
+  GraduationCap,
+  MapPin,
+  Clock,
+  ShieldCheck,
   ExternalLink,
-  Flame
+  Cpu,
+  Terminal,
+  Atom
 } from "lucide-react";
-import { LeafVillageIcon } from "./Icons";
-import { KakashiAvatar, ItachiAvatar, AkatsukiCloudIcon } from "./ShinobiCharacters";
-import { HankoStamp } from "./TraditionalElements";
 import { useZeroGravity } from "../context/ZeroGravityContext";
 import { resumeData } from "../data/resumeData";
+import { DecryptText, DoomTiltCard } from "./DoomsdayText";
+import { doomsdayAudio } from "../utils/doomsdayAudio";
 
 export const BentoGrid: React.FC = () => {
   const { isZeroG } = useZeroGravity();
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'languages' | 'domains' | 'tools'>('all');
   const [currentTime, setCurrentTime] = useState("");
 
-  // Live IST Clock
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
@@ -39,382 +39,362 @@ export const BentoGrid: React.FC = () => {
   }, []);
 
   const allSkills = [
-    { name: "Java", kanji: "爪", category: "languages", level: "OOP & Algorithmic Architecture" },
-    { name: "Python", kanji: "蛇", category: "languages", level: "Senjutsu Data & AI Engine" },
-    { name: "JavaScript", kanji: "迅", category: "languages", level: "Dynamic DOM Jutsu" },
-    { name: "SQL", kanji: "封", category: "languages", level: "3NF Relational Schemas" },
-    { name: "HTML5 / CSS3", kanji: "変", category: "languages", level: "Visual Transformation" },
-    { name: "Artificial Intelligence", kanji: "智", category: "domains", level: "Sage Mode Heuristics" },
-    { name: "Deep Learning", kanji: "深", category: "domains", level: "Neural Network Pathways" },
-    { name: "Natural Language Processing", kanji: "言", category: "domains", level: "Linguistic Decryption" },
-    { name: "Data Science & Analytics", kanji: "数", category: "domains", level: "Statistical Divination" },
-    { name: "DBMS & 3NF Normalization", kanji: "構", category: "domains", level: "Relational Chakra Architecture" },
-    { name: "Cybersecurity & Incident Response", kanji: "防", category: "domains", level: "Barrier Ninjutsu & Defense" },
-    { name: "Git & Version Control", kanji: "歴", category: "tools", level: "Scroll Revision Control" },
-    { name: "VS Code", kanji: "器", category: "tools", level: "Shinobi Workbench" },
-    { name: "OpenWeatherMap API", kanji: "天", category: "tools", level: "Meteorological Jutsu" },
-    { name: "AWS Architecture Concepts", kanji: "雲", category: "tools", level: "Cloud Sky Infrastructure" },
+    ...resumeData.skills.languages.map((l) => ({
+      name: l.name,
+      category: "languages",
+      meta: l.level,
+    })),
+    ...resumeData.skills.domains.map((d) => ({
+      name: d.name,
+      category: "domains",
+      meta: d.tag,
+    })),
+    ...resumeData.skills.tools.map((t) => ({
+      name: t.name,
+      category: "tools",
+      meta: t.category,
+    })),
   ];
 
-  const filteredSkills = selectedCategory === 'all'
-    ? allSkills
-    : allSkills.filter(s => s.category === selectedCategory);
+  const filteredSkills =
+    selectedCategory === 'all'
+      ? allSkills
+      : allSkills.filter((s) => s.category === selectedCategory);
 
   return (
-    <section id="architecture" className="relative py-24 px-4 md:px-8 max-w-7xl mx-auto select-none">
+    <section
+      id="architecture"
+      className="relative py-24 px-4 md:px-10 xl:px-16 max-w-7xl mx-auto w-full select-none"
+    >
       {/* Section Header */}
-      <div className="flex flex-col items-center text-center space-y-3 mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md washi-parchment border border-wood-light/60 text-ink-deep text-xs font-serif shadow-xs">
-          <HankoStamp kanji="術" size="sm" variant="circle" />
-          <span className="font-calligraphy text-hanko font-bold">木ノ葉忍術体系 · ARCHITECTURE OF ME</span>
+      <div className="flex flex-col items-center text-center space-y-3 mb-14">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-emerald-500/35 bg-[#02130a]/85 text-[#00df81] text-[11px] font-mono tracking-widest uppercase">
+          <Terminal className="w-3.5 h-3.5 text-[#00ff66]" />
+          <DecryptText text="SECTOR 02 // SYSTEM ARCHITECTURE & CAPABILITIES" speedMs={18} />
         </div>
-        <h2 className="text-3xl sm:text-5xl font-extrabold text-ink-950 font-calligraphy tracking-tight">
-          Elemental Natures & Jutsu Arsenal
+        <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight doom-text-glow">
+          <DecryptText text="TECHNICAL ARSENAL" className="doom-energy-sweep" speedMs={32} />
         </h2>
-        <p className="text-ink-wash text-sm sm:text-base max-w-xl font-serif">
-          Modular breakdown of my technical repertoire, academy training path, and system specializations unrolled in ancient scrolls.
+        <p className="text-[#8ea296] text-sm sm:text-base max-w-2xl font-sans">
+          Core programming languages, artificial intelligence specializations, database systems, and operational environment.
         </p>
       </div>
 
-      {/* Bento Grid Layout */}
+      {/* Bento Grid */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        
-        {/* TILE 1: Interactive Jutsu Arsenal Scroll (Span 8 Cols) */}
-        <div className="md:col-span-8 flex flex-col">
-          {/* Top Wooden Roller */}
-          <div className="flex items-center justify-between -mb-1 px-2 z-20">
-            <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-            <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs" />
-            <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-          </div>
-
-          <motion.div
-            whileHover={{ y: -3 }}
-            transition={{ duration: 0.3 }}
-            className="washi-parchment p-6 sm:p-8 rounded-sm border-x border-wood-light/50 flex flex-col justify-between relative shadow-scroll"
+        {/* TILE 1: Interactive Tech Matrix (8 Cols) */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45 }}
+          className="md:col-span-8"
+        >
+          <DoomTiltCard
+            onMouseEnter={() => doomsdayAudio.playHover()}
+            className="h-full"
           >
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <div className="flex items-center gap-3">
-                  <div>
-                    <span className="text-xs font-calligraphy text-hanko uppercase tracking-wider flex items-center gap-1.5 font-bold">
-                      <Flame className="w-4 h-4 text-hanko animate-bounce" /> 忍術目録 (Jutsu Arsenal)
-                    </span>
-                    <h3 className="text-xl sm:text-2xl font-bold font-serif text-ink-deep mt-1">
-                      Mastered Elemental Badges
-                    </h3>
-                  </div>
-
-                  <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md washi-parchment border border-wood-light/60 shadow-2xs">
-                    <div className="w-7 h-7 rounded-md bg-[#FAF1E3] border border-cyan-700/30 flex items-center justify-center p-0.5">
-                      <KakashiAvatar className="w-6 h-6" />
-                    </div>
-                    <div className="text-[10px] font-serif leading-tight">
-                      <div className="text-ink-deep font-bold font-calligraphy">Kakashi Hatake (六代目)</div>
-                      <div className="text-ink-wash">Copy Ninja Audit Verified</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Filter Tabs Styled as Wooden Plaques */}
-                <div className="flex items-center gap-1 bg-[#EFE4CF] p-1 rounded-md border border-wood-light/40 text-xs font-serif">
-                  {(['all', 'languages', 'domains', 'tools'] as const).map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`px-3 py-1 rounded capitalize transition-all ${
-                        selectedCategory === cat
-                          ? "wooden-plaque text-amber-200 font-bold border-hanko shadow-2xs"
-                          : "text-ink-wash hover:text-ink-deep hover:bg-black/5"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <p className="text-xs font-serif text-ink-wash mb-6">
-                Hover, filter, or activate Chakra Mode in the navigation scroll to hurl these wooden fuda badges with spring physics.
-              </p>
-
-              {/* Draggable & Floating Rustic Wooden Badges (Ema / Fuda) */}
-              <div className="flex flex-wrap gap-2.5 min-h-[160px] p-4 rounded-md bg-[#EBE0C7]/80 border border-wood-light/40 relative">
-                {filteredSkills.map((skill, idx) => (
-                  <motion.div
-                    key={skill.name}
-                    drag={isZeroG}
-                    dragConstraints={{ left: -100, right: 100, top: -60, bottom: 60 }}
-                    dragElastic={0.4}
-                    whileDrag={{ scale: 1.15, zIndex: 50 }}
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    animate={
-                      isZeroG
-                        ? {
-                            y: [0, (idx % 2 === 0 ? -10 : 10), 0],
-                            rotate: [0, (idx % 2 === 0 ? 2 : -2), 0],
-                          }
-                        : {}
-                    }
-                    transition={{
-                      y: { duration: 3 + (idx % 3), repeat: Infinity, ease: "easeInOut" },
-                      rotate: { duration: 4 + (idx % 2), repeat: Infinity, ease: "easeInOut" },
-                    }}
-                    className={`wooden-plaque px-3 py-1.5 rounded-md text-xs font-serif cursor-grab active:cursor-grabbing border border-wood-cap shadow-plaque flex items-center gap-2 ${
-                      idx % 3 === 0 ? "brightness-105" : ""
-                    }`}
-                  >
-                    <span className="font-calligraphy text-amber-300 font-bold text-xs">{skill.kanji}</span>
-                    <span className="font-bold text-parchment-100">{skill.name}</span>
-                    <span className="text-[10px] opacity-80 text-parchment-300 border-l border-amber-500/40 pl-1.5 font-serif">
-                      {skill.level}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-[11px] font-serif text-ink-wash mt-6 pt-4 border-t border-wood-light/30">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-hanko animate-ping" />
-                <span>15 Mastered Ninjutsu Modules Armed</span>
-              </span>
-              <span className="text-hanko font-bold font-calligraphy">Chakra State: {isZeroG ? "AWAKENED" : "DORMANT"}</span>
-            </div>
-          </motion.div>
-
-          {/* Bottom Wooden Roller */}
-          <div className="flex items-center justify-between -mt-1 px-2 z-20">
-            <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-            <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs" />
-            <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-          </div>
-        </div>
-
-        {/* TILE 2: Ninja Academy & Scholastic Journey (Span 4 Cols) */}
-        <div className="md:col-span-4 flex flex-col">
-          <div className="flex items-center justify-between -mb-1 px-2 z-20">
-            <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-            <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs" />
-            <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-          </div>
-
-          <motion.div
-            whileHover={{ y: -3 }}
-            transition={{ duration: 0.3 }}
-            className="washi-parchment p-6 sm:p-7 rounded-sm border-x border-wood-light/50 flex flex-col justify-between relative shadow-scroll h-full"
-          >
-            <div>
-              <span className="text-xs font-calligraphy text-hanko uppercase tracking-wider flex items-center gap-1.5 mb-2 font-bold">
-                <GraduationCap className="w-4 h-4 text-hanko" /> 忍者学校 (Academy Path)
-              </span>
-              <h3 className="text-xl font-bold font-serif text-ink-deep mb-4">
-                Ninja Academy Path
-              </h3>
-
-              {/* University Card */}
-              <div className="p-4 rounded-lg bg-[#FAF4E8] border border-wood-light/40 space-y-2 mb-4 shadow-2xs">
-                <div className="text-xs font-mono text-hanko font-bold flex items-center justify-between">
-                  <span>2023 – 2027 · ACTIVE PATH</span>
-                  <HankoStamp kanji="学" size="sm" />
-                </div>
-                <div className="font-bold text-ink-deep text-sm font-serif">
-                  ABES Institute of Technology, Ghaziabad
-                </div>
-                <div className="text-xs font-serif text-hanko font-semibold">
-                  B.Tech in Computer Science Engineering (Artificial Intelligence)
-                </div>
-                <p className="text-[11px] text-ink-wash leading-relaxed pt-1 font-serif">
-                  Specialized training in AI search algorithms, deep neural topologies, database architecture, and software systems.
-                </p>
-              </div>
-
-              {/* Schooling Highlights */}
-              <div className="p-3.5 rounded-lg bg-[#FAF4E8] border border-wood-light/40 space-y-2 shadow-2xs">
-                <div className="flex items-center justify-between text-[11px] font-serif text-ink-charcoal">
-                  <span className="font-bold">Gurukul The School</span>
-                  <span className="text-hanko font-mono font-bold">2023 · XII</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] font-serif text-ink-charcoal pt-1 border-t border-wood-light/20">
-                  <span className="font-bold">Gurukul The School</span>
-                  <span className="text-hanko font-mono font-bold">2021 · X</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-wood-light/30 text-[11px] font-serif text-ink-wash flex items-center justify-between">
-              <span>Specialization: AI Ninjutsu</span>
-              <span className="text-konoha-moss font-bold font-calligraphy">Chunin Candidate</span>
-            </div>
-          </motion.div>
-
-          <div className="flex items-center justify-between -mt-1 px-2 z-20">
-            <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-            <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs" />
-            <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-          </div>
-        </div>
-
-        {/* TILE 3: Domains & Barrier Defense (Span 6 Cols) */}
-        <div className="md:col-span-6 flex flex-col">
-          <div className="flex items-center justify-between -mb-1 px-2 z-20">
-            <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-            <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs" />
-            <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-          </div>
-
-          <motion.div
-            whileHover={{ y: -3 }}
-            transition={{ duration: 0.3 }}
-            className="washi-parchment p-6 sm:p-7 rounded-sm border-x border-wood-light/50 flex flex-col justify-between relative shadow-scroll h-full"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-3 mb-2">
+            <div className="doom-panel-shell shadow-doom-card h-full">
+              <div className="doom-panel-inner p-6 sm:p-8 flex flex-col justify-between doom-border-beam">
                 <div>
-                  <span className="text-xs font-calligraphy text-hanko uppercase tracking-wider flex items-center gap-1.5 font-bold">
-                    <ShieldCheck className="w-4 h-4 text-hanko" /> 結界術 (Barrier Defense)
-                  </span>
-                  <h3 className="text-xl font-bold font-serif text-ink-deep mt-1">
-                    Mastered Domains & Barriers
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+                    <div>
+                      <span className="text-[11px] font-mono text-[#00df81] uppercase tracking-[0.16em] flex items-center gap-1.5 font-bold">
+                        <Cpu className="w-3.5 h-3.5 text-[#00ff66]" /> TECH_MATRIX // {allSkills.length} MODULES
+                      </span>
+                      <h3 className="text-xl sm:text-2xl font-bold font-heading text-white mt-1">
+                        Languages, AI/ML &amp; Engineering Stack
+                      </h3>
+                    </div>
+
+                    {/* Filter Tabs */}
+                    <div className="flex items-center gap-1 bg-black/50 p-1 rounded-lg border border-white/[0.08] text-[11px] font-mono">
+                      {(['all', 'languages', 'domains', 'tools'] as const).map((cat) => (
+                        <button
+                          key={cat}
+                          onMouseEnter={() => doomsdayAudio.playHover()}
+                          onClick={() => {
+                            doomsdayAudio.playClick();
+                            setSelectedCategory(cat);
+                          }}
+                          className={`px-3 py-1 rounded uppercase transition-all cursor-pointer ${
+                            selectedCategory === cat
+                              ? "bg-[#00df81]/20 text-[#00ff66] border border-[#00df81]/40 font-bold"
+                              : "text-[#8ea296] hover:text-white"
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {isZeroG && (
+                    <div className="mb-4 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#00df81]/15 border border-[#00ff66]/50 text-[11px] font-mono text-[#00ff66]">
+                      <Atom className="w-3.5 h-3.5 animate-spin" />
+                      <span>ZERO-G OVERRIDE ACTIVE: Drag &amp; throw skill cards inside containment grid</span>
+                    </div>
+                  )}
+
+                  {/* Skill Pills Container */}
+                  <div className="flex flex-wrap gap-2.5 min-h-[175px] p-4 rounded-lg bg-[#040705]/90 border border-emerald-500/20 relative overflow-hidden">
+                    {filteredSkills.map((skill, idx) => (
+                      <motion.div
+                        key={skill.name}
+                        drag={isZeroG}
+                        dragConstraints={{ left: -80, right: 80, top: -50, bottom: 50 }}
+                        dragElastic={0.35}
+                        whileDrag={{ scale: 1.12, zIndex: 40 }}
+                        whileHover={{ scale: 1.04, y: -2 }}
+                        onMouseEnter={() => doomsdayAudio.playHover()}
+                        animate={
+                          isZeroG
+                            ? {
+                                y: [0, idx % 2 === 0 ? -7 : 7, 0],
+                                rotate: [0, idx % 2 === 0 ? 1.5 : -1.5, 0],
+                              }
+                            : {}
+                        }
+                        transition={{
+                          y: { duration: 3 + (idx % 3), repeat: Infinity, ease: "easeInOut" },
+                          rotate: { duration: 4 + (idx % 2), repeat: Infinity, ease: "easeInOut" },
+                        }}
+                        className={`px-3.5 py-2 rounded-md text-xs font-mono border border-emerald-500/30 bg-[#0c120e] hover:border-[#00ff66] hover:shadow-[0_0_16px_rgba(0,223,129,0.2)] transition-colors flex items-center gap-2 ${
+                          isZeroG ? "cursor-grab active:cursor-grabbing" : "cursor-default"
+                        }`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#00ff66]" />
+                        <span className="font-bold text-white">{skill.name}</span>
+                        <span className="text-[10px] text-[#8ea296] border-l border-white/10 pl-2">
+                          {skill.meta}
+                        </span>
+                      </motion.div>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md washi-parchment border border-wood-light/60 shadow-2xs">
-                  <div className="w-7 h-7 rounded-md bg-[#FAF1E3] border border-rose-700/30 flex items-center justify-center p-0.5">
-                    <ItachiAvatar className="w-6 h-6" />
-                  </div>
-                  <div className="text-[10px] font-serif leading-tight">
-                    <div className="text-ink-deep font-bold font-calligraphy flex items-center gap-1">
-                      <span>Itachi Uchiha</span>
-                      <AkatsukiCloudIcon className="w-3.5 h-2.5 inline" />
-                    </div>
-                    <div className="text-ink-wash">Cyber Defense & Tsukuyomi</div>
-                  </div>
+                <div className="flex items-center justify-between text-[11px] font-mono text-[#8ea296] mt-6 pt-4 border-t border-white/[0.08]">
+                  <span className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#00ff66] animate-pulse" />
+                    <span>{filteredSkills.length} ACTIVE MODULES DISPLAYED</span>
+                  </span>
+                  <span className="text-[#00df81] font-semibold">
+                    PHYSICS: {isZeroG ? "KINETIC_DRAG" : "LOCKED"}
+                  </span>
                 </div>
               </div>
+            </div>
+          </DoomTiltCard>
+        </motion.div>
 
-              <p className="text-xs font-serif text-ink-wash mb-5">
-                Disciplined mastery across modern computing and defensive layers:
-              </p>
+        {/* TILE 2: Academic Foundation (4 Cols) */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, delay: 0.08 }}
+          className="md:col-span-4"
+        >
+          <DoomTiltCard
+            onMouseEnter={() => doomsdayAudio.playHover()}
+            className="h-full"
+          >
+            <div className="doom-panel-shell shadow-doom-card h-full">
+              <div className="doom-panel-inner p-6 sm:p-7 flex flex-col justify-between doom-border-beam">
+                <div>
+                  <span className="text-[11px] font-mono text-[#00df81] uppercase tracking-[0.16em] flex items-center gap-1.5 mb-2 font-bold">
+                    <GraduationCap className="w-3.5 h-3.5 text-[#00ff66]" /> ACADEMIC_CORE
+                  </span>
+                  <h3 className="text-xl font-bold font-heading text-white mb-4">
+                    Education &amp; Foundation
+                  </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {resumeData.skills.domains.map((domain) => (
-                  <div
-                    key={domain.name}
-                    className="p-3 rounded-lg bg-[#FAF4E8] border border-wood-light/40 shadow-2xs hover:border-hanko transition-colors"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold font-serif text-ink-deep">{domain.name}</span>
-                      <span className="text-[10px] font-calligraphy text-hanko bg-hanko/10 px-1.5 py-0.5 rounded border border-hanko/30 font-bold">
-                        {domain.tag}
+                  {/* Primary University Degree */}
+                  <div className="p-4 rounded-lg bg-[#040705]/90 border border-emerald-500/25 space-y-2 mb-4">
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-[#00ff66] font-bold">{resumeData.education[0].duration}</span>
+                      <span className="px-2 py-0.5 rounded bg-[#00df81]/15 text-[#00df81] border border-[#00df81]/30">
+                        PURSUING
                       </span>
                     </div>
-                    <p className="text-[11px] text-ink-wash leading-snug font-serif">
-                      {domain.description}
+                    <div className="font-bold text-white text-sm font-heading">
+                      {resumeData.education[0].institution}
+                    </div>
+                    <div className="text-xs font-mono text-[#00df81]">
+                      {resumeData.education[0].degree}
+                    </div>
+                    <p className="text-[11px] text-[#8ea296] leading-relaxed pt-1 font-sans">
+                      {resumeData.education[0].highlights[0]}
                     </p>
                   </div>
-                ))}
+
+                  {/* High School Credentials */}
+                  <div className="p-3.5 rounded-lg bg-[#040705]/80 border border-white/[0.08] space-y-2">
+                    {resumeData.education.slice(1).map((edu, idx) => (
+                      <div
+                        key={idx}
+                        className={`flex items-center justify-between text-[11px] font-mono ${
+                          idx > 0 ? "pt-2 border-t border-white/[0.06]" : ""
+                        }`}
+                      >
+                        <div>
+                          <div className="text-[#e5e7eb] font-semibold">{edu.institution}</div>
+                          <div className="text-[10px] text-[#8ea296]">{edu.degree}</div>
+                        </div>
+                        <span className="text-[#00df81] font-bold">{edu.duration}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-white/[0.08] text-[11px] font-mono text-[#8ea296] flex items-center justify-between">
+                  <span>{resumeData.education[0].scoreOrStatus}</span>
+                  <span className="text-[#00ff66] font-bold">CSE (AI)</span>
+                </div>
               </div>
             </div>
+          </DoomTiltCard>
+        </motion.div>
 
-            <div className="mt-6 pt-4 border-t border-wood-light/30 text-[11px] font-serif text-ink-wash flex items-center justify-between">
-              <span>Rigorous Analytical Approach</span>
-              <span className="text-hanko font-bold font-calligraphy">S-Rank Readiness</span>
-            </div>
-          </motion.div>
-
-          <div className="flex items-center justify-between -mt-1 px-2 z-20">
-            <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-            <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs" />
-            <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-          </div>
-        </div>
-
-        {/* TILE 4: Hidden Leaf Sector Coordinates & Sun Clock (Span 6 Cols) */}
-        <div className="md:col-span-6 flex flex-col">
-          <div className="flex items-center justify-between -mb-1 px-2 z-20">
-            <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-            <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs" />
-            <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-          </div>
-
-          <motion.div
-            whileHover={{ y: -3 }}
-            transition={{ duration: 0.3 }}
-            className="washi-parchment p-6 sm:p-7 rounded-sm border-x border-wood-light/50 flex flex-col justify-between relative shadow-scroll h-full"
+        {/* TILE 3: Core Engineering Domains (6 Cols) */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, delay: 0.12 }}
+          className="md:col-span-6"
+        >
+          <DoomTiltCard
+            onMouseEnter={() => doomsdayAudio.playHover()}
+            className="h-full"
           >
-            <div>
-              <span className="text-xs font-calligraphy text-hanko uppercase tracking-wider flex items-center gap-1.5 mb-2 font-bold">
-                <MapPin className="w-4 h-4 text-hanko" /> 木ノ葉拠点 (Base Coordinates)
-              </span>
-              <h3 className="text-xl font-bold font-serif text-ink-deep mb-2">
-                Base Sector & Real-Time Sun Clock
-              </h3>
-              <p className="text-xs font-serif text-ink-wash mb-5">
-                Available for hybrid or remote software engineering and AI internships.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                {/* Location Plaque */}
-                <div className="p-3.5 rounded-lg bg-[#FAF4E8] border border-wood-light/40 flex flex-col justify-between shadow-2xs">
-                  <span className="text-xs font-serif text-ink-wash flex items-center gap-1.5">
-                    <LeafVillageIcon className="w-3.5 h-3.5 text-konoha-moss" /> Headquarters
+            <div className="doom-panel-shell shadow-doom-card h-full">
+              <div className="doom-panel-inner p-6 sm:p-7 flex flex-col justify-between doom-border-beam">
+                <div>
+                  <span className="text-[11px] font-mono text-[#00df81] uppercase tracking-[0.16em] flex items-center gap-1.5 mb-2 font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#00ff66]" /> DOMAIN_SPECIALIZATIONS
                   </span>
-                  <span className="text-ink-deep font-bold font-serif text-sm mt-1">Ghaziabad, India</span>
-                  <span className="text-[11px] font-serif text-hanko font-semibold">Delhi NCR Sector</span>
+                  <h3 className="text-xl font-bold font-heading text-white mb-2">
+                    Engineering Focus Areas
+                  </h3>
+                  <p className="text-xs font-sans text-[#8ea296] mb-5">
+                    Applied foundations spanning machine intelligence, data pipelines, and defensive systems:
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {resumeData.skills.domains.map((domain) => (
+                      <div
+                        key={domain.name}
+                        className="p-3 rounded-lg bg-[#040705]/90 border border-white/[0.08] hover:border-[#00df81]/50 transition-colors"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="text-xs font-bold font-heading text-white">{domain.name}</span>
+                          <span className="text-[9px] font-mono uppercase text-[#00ff66] bg-[#00df81]/10 px-1.5 py-0.5 rounded border border-[#00df81]/30 shrink-0">
+                            {domain.tag}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#8ea296] leading-snug font-sans">
+                          {domain.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                {/* Live IST Time Plaque */}
-                <div className="p-3.5 rounded-lg bg-[#FAF4E8] border border-wood-light/40 flex flex-col justify-between shadow-2xs">
-                  <span className="text-xs font-serif text-ink-wash flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-hanko" /> Sun Chakra Time (IST)
-                  </span>
-                  <span className="text-hanko font-bold text-sm font-mono mt-1">
-                    {currentTime || "Loading IST..."}
-                  </span>
-                  <span className="text-[11px] font-mono text-ink-wash">UTC +05:30</span>
+                <div className="mt-6 pt-4 border-t border-white/[0.08] text-[11px] font-mono text-[#8ea296] flex items-center justify-between">
+                  <span>{resumeData.profileDiagnostics.securityPosture}</span>
+                  <span className="text-[#00ff66] font-bold">VERIFIED</span>
                 </div>
               </div>
+            </div>
+          </DoomTiltCard>
+        </motion.div>
 
-              {/* Quick Links as Wooden Plaques */}
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={resumeData.personal.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3 py-1.5 rounded-md washi-parchment border border-wood-light/60 hover:border-hanko text-xs font-mono text-ink-deep flex items-center gap-1.5 transition-colors shadow-2xs"
-                >
-                  <span>github.com/suryansh8055</span>
-                  <ExternalLink className="w-3 h-3 opacity-60 text-hanko" />
-                </a>
-                <a
-                  href={resumeData.personal.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3 py-1.5 rounded-md washi-parchment border border-wood-light/60 hover:border-hanko text-xs font-mono text-hanko flex items-center gap-1.5 transition-colors shadow-2xs"
-                >
-                  <span>in/suryansh-sharma2005</span>
-                  <ExternalLink className="w-3 h-3 opacity-60 text-hanko" />
-                </a>
+        {/* TILE 4: Coordinates, Live Telemetry & Direct Handles (6 Cols) */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, delay: 0.16 }}
+          className="md:col-span-6"
+        >
+          <DoomTiltCard
+            onMouseEnter={() => doomsdayAudio.playHover()}
+            className="h-full"
+          >
+            <div className="doom-panel-shell shadow-doom-card h-full">
+              <div className="doom-panel-inner p-6 sm:p-7 flex flex-col justify-between doom-border-beam">
+                <div>
+                  <span className="text-[11px] font-mono text-[#00df81] uppercase tracking-[0.16em] flex items-center gap-1.5 mb-2 font-bold">
+                    <MapPin className="w-3.5 h-3.5 text-[#00ff66]" /> LOCATION &amp; SYNCHRONIZATION
+                  </span>
+                  <h3 className="text-xl font-bold font-heading text-white mb-2">
+                    Base Sector &amp; Live Timezone
+                  </h3>
+                  <p className="text-xs font-sans text-[#8ea296] mb-5">
+                    {resumeData.personal.bio}
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <div className="p-3.5 rounded-lg bg-[#040705]/90 border border-emerald-500/25 flex flex-col justify-between">
+                      <span className="text-[10px] font-mono text-[#8ea296] uppercase flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#00df81]" /> Base Location
+                      </span>
+                      <span className="text-white font-bold font-heading text-sm mt-1">
+                        {resumeData.personal.location}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#00df81] mt-0.5">Remote / Hybrid Ready</span>
+                    </div>
+
+                    <div className="p-3.5 rounded-lg bg-[#040705]/90 border border-emerald-500/25 flex flex-col justify-between">
+                      <span className="text-[10px] font-mono text-[#8ea296] uppercase flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#00df81]" /> Local Time (IST)
+                      </span>
+                      <span className="text-[#00ff66] font-bold text-sm font-mono mt-1">
+                        {currentTime || "Syncing..."}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#8ea296] mt-0.5">{resumeData.personal.timezone}</span>
+                    </div>
+                  </div>
+
+                  {/* Quick Handles */}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href={resumeData.personal.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      onMouseEnter={() => doomsdayAudio.playHover()}
+                      onClick={() => doomsdayAudio.playClick()}
+                      className="px-3.5 py-2 rounded-lg bg-[#02130a] border border-emerald-500/30 hover:border-[#00ff66] text-xs font-mono text-[#e5e7eb] hover:text-[#00ff66] flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>{resumeData.personal.githubDisplay}</span>
+                      <ExternalLink className="w-3 h-3 text-[#00df81]" />
+                    </a>
+                    <a
+                      href={resumeData.personal.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      onMouseEnter={() => doomsdayAudio.playHover()}
+                      onClick={() => doomsdayAudio.playClick()}
+                      className="px-3.5 py-2 rounded-lg bg-[#02130a] border border-emerald-500/30 hover:border-[#00ff66] text-xs font-mono text-[#00df81] hover:text-[#00ff66] flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>{resumeData.personal.linkedinDisplay}</span>
+                      <ExternalLink className="w-3 h-3 text-[#00df81]" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-white/[0.08] text-[11px] font-mono text-[#8ea296] flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#00ff66] animate-pulse" />
+                    <span>OPEN FOR INTERNSHIPS</span>
+                  </span>
+                  <span className="text-[#00df81] font-semibold">{resumeData.personal.email}</span>
+                </div>
               </div>
             </div>
-
-            <div className="mt-6 pt-4 border-t border-wood-light/30 text-[11px] font-serif text-ink-wash flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-konoha-moss animate-pulse" />
-                <span>Available for Internships</span>
-              </span>
-              <span className="text-hanko font-mono font-bold">{resumeData.personal.email}</span>
-            </div>
-          </motion.div>
-
-          <div className="flex items-center justify-between -mt-1 px-2 z-20">
-            <div className="w-5 h-5 rounded-l scroll-brass-cap shadow-sm" />
-            <div className="flex-1 h-3.5 scroll-wood-roller mx-0.5 rounded-xs" />
-            <div className="w-5 h-5 rounded-r scroll-brass-cap shadow-sm" />
-          </div>
-        </div>
-
+          </DoomTiltCard>
+        </motion.div>
       </div>
     </section>
   );

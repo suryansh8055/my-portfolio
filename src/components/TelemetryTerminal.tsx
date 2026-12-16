@@ -1,29 +1,37 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { 
-  Activity, 
-  Cpu, 
-  ShieldCheck, 
+import {
+  Play,
+  Activity,
+  Cpu,
+  ShieldCheck,
   Database,
-  Flame,
+  Terminal,
   Zap
 } from "lucide-react";
-import { LeafVillageIcon, UzumakiSpiralIcon } from "./Icons";
-import { HankoStamp } from "./TraditionalElements";
 import { useZeroGravity } from "../context/ZeroGravityContext";
 import { resumeData } from "../data/resumeData";
+import { doomsdayAudio } from "../utils/doomsdayAudio";
 
 export const TelemetryTerminal: React.FC = () => {
-  const { isZeroG, showToast, triggerChakraConfetti } = useZeroGravity();
+  const { isZeroG, showToast, triggerDoomBurst } = useZeroGravity();
   const [activeTab, setActiveTab] = useState<'stack' | 'diagnostics' | 'telemetry'>('stack');
   const [isRunningDiag, setIsRunningDiag] = useState(false);
   const [diagProgress, setDiagProgress] = useState(0);
   const [diagResults, setDiagResults] = useState<string[]>([]);
-  
-  // 3D Tilt calculation
+
   const cardRef = useRef<HTMLDivElement>(null);
+  const intervalRef = useRef<number | null>(null);
   const [rotateX, setRotateX] = useState(0);
   const [rotateY, setRotateY] = useState(0);
+
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current !== null) {
+        window.clearInterval(intervalRef.current);
+      }
+    };
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
@@ -33,10 +41,8 @@ export const TelemetryTerminal: React.FC = () => {
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rX = ((y - centerY) / centerY) * -8;
-    const rY = ((x - centerX) / centerX) * 8;
-    setRotateX(rX);
-    setRotateY(rY);
+    setRotateX(((y - centerY) / centerY) * -7);
+    setRotateY(((x - centerX) / centerX) * 7);
   };
 
   const handleMouseLeave = () => {
@@ -46,34 +52,75 @@ export const TelemetryTerminal: React.FC = () => {
 
   const runDiagnostics = () => {
     if (isRunningDiag) return;
+
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+
+    try {
+      doomsdayAudio.playClick();
+    } catch {
+      // Safe audio fallback
+    }
+
     setIsRunningDiag(true);
     setDiagProgress(0);
     setDiagResults([]);
     setActiveTab('diagnostics');
 
     const logs = [
-      "WEAVING COMPILER NATURE: Java 21 LTS [CHAKRA INFUSED]",
-      "SENJUTSU RUNTIME: Python 3.13 & Data Science [HARMONIZED]",
-      "SEALING FORMULA: SQL 3NF Relational Integrity [UNBREAKABLE]",
-      "CLOUD JUTSU: AWS Solutions Architecture Simulation [MASTERED]",
-      "AI NINJUTSU: Deep Learning & NLP Architectures [OPTIMAL]",
-      "DEFENSIVE BARRIER: Incident Response Defenses [HARDENED]",
-      ">> SHINOBI CODEX AUDIT: 100% S-RANK MISSION VERIFIED"
+      `KERNEL: ${resumeData.profileDiagnostics.coreKernel} [VERIFIED]`,
+      `DB ENGINE: ${resumeData.profileDiagnostics.dbEngine} [3NF LOCKED]`,
+      `SECURITY: ${resumeData.profileDiagnostics.securityPosture} [ACTIVE]`,
+      `CLOUD SIM: AWS Solutions Architecture (EC2, S3, VPC, IAM) [PASS]`,
+      `AI / ML: Artificial Intelligence, Deep Learning, NLP, Data Science [SYNCED]`,
+      `FOCUS: ${resumeData.profileDiagnostics.currentFocus} [READY]`,
+      `>> PROFILE DIAGNOSTICS: ${resumeData.profileDiagnostics.systemHealth}`
     ];
 
     let current = 0;
-    const interval = setInterval(() => {
+    intervalRef.current = window.setInterval(() => {
       if (current < logs.length) {
-        setDiagResults((prev) => [...prev, logs[current]]);
-        setDiagProgress(Math.round(((current + 1) / logs.length) * 100));
+        const line = logs[current];
+        const nextProgress = Math.round(((current + 1) / logs.length) * 100);
+        const stepIndex = current;
         current++;
+
+        if (typeof line === "string") {
+          setDiagResults((prev) => [...prev, line]);
+        }
+        setDiagProgress(nextProgress);
+
+        try {
+          doomsdayAudio.playBootBeep(stepIndex);
+        } catch {
+          // Safe audio fallback
+        }
       } else {
-        clearInterval(interval);
+        if (intervalRef.current !== null) {
+          window.clearInterval(intervalRef.current);
+          intervalRef.current = null;
+        }
         setIsRunningDiag(false);
-        showToast("🔥 S-Rank Jutsu Scroll Verified: All 7 systems fully awakened!", "chakra");
-        triggerChakraConfetti();
+        showToast("PROFILE DIAGNOSTICS COMPLETE // All 7 telemetry checks passed (100%).", "success");
+        try {
+          triggerDoomBurst();
+          doomsdayAudio.playPowerUp();
+        } catch {
+          // Safe celebration fallback
+        }
       }
-    }, 320);
+    }, 280);
+  };
+
+  const switchTab = (tab: 'stack' | 'diagnostics' | 'telemetry') => {
+    try {
+      doomsdayAudio.playClick();
+    } catch {
+      // Ignore audio errors
+    }
+    setActiveTab(tab);
   };
 
   return (
@@ -81,6 +128,7 @@ export const TelemetryTerminal: React.FC = () => {
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onMouseEnter={() => doomsdayAudio.playHover()}
       style={{ perspective: 1000 }}
       className="w-full max-w-lg mx-auto select-none"
     >
@@ -88,158 +136,147 @@ export const TelemetryTerminal: React.FC = () => {
         animate={{
           rotateX: rotateX,
           rotateY: rotateY,
-          y: isZeroG ? [0, -12, 0] : [0, -6, 0],
+          y: isZeroG ? [0, -10, 0] : [0, -4, 0],
         }}
         transition={{
-          rotateX: { type: "spring", stiffness: 300, damping: 25 },
-          rotateY: { type: "spring", stiffness: 300, damping: 25 },
-          y: { duration: isZeroG ? 4 : 7, repeat: Infinity, ease: "easeInOut" },
+          rotateX: { type: "spring", stiffness: 280, damping: 24 },
+          rotateY: { type: "spring", stiffness: 280, damping: 24 },
+          y: { duration: isZeroG ? 3.5 : 6.5, repeat: Infinity, ease: "easeInOut" },
         }}
-        className="relative"
+        className="doom-panel-shell shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
       >
-        {/* Top Wooden Roller Spindle of the Ninjutsu Scroll */}
-        <div className="relative z-20 flex items-center justify-between -mb-2 px-2">
-          {/* Left Brass Finial */}
-          <div className="w-5 sm:w-7 h-6 sm:h-8 rounded-l-md scroll-brass-cap flex items-center justify-center shadow-md">
-            <div className="w-1.5 h-full bg-amber-200/40 rounded-l" />
-          </div>
-
-          {/* Wooden Roller Cylinder */}
-          <div className="flex-1 h-5 scroll-wood-roller rounded-xs mx-0.5 relative flex items-center justify-center overflow-hidden">
-            <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-hanko/70 to-transparent" />
-            <div className="absolute right-10 top-0 bottom-0 w-2.5 bg-hanko/75 transform rotate-12" />
-            <div className="absolute left-10 top-0 bottom-0 w-2.5 bg-hanko/75 transform -rotate-12" />
-          </div>
-
-          {/* Right Brass Finial */}
-          <div className="w-5 sm:w-7 h-6 sm:h-8 rounded-r-md scroll-brass-cap flex items-center justify-center shadow-md">
-            <div className="w-1.5 h-full bg-amber-200/40 rounded-r" />
-          </div>
-        </div>
-
-        {/* Scroll Body (Aged Dark Ninjutsu Washi Parchment) */}
-        <div className="relative z-10 washi-parchment-dark rounded-md border border-wood-cap/40 shadow-[0_20px_50px_rgba(40,20,6,0.65)] overflow-hidden">
-          
-          {/* Scroll Header Bar */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-wood-cap/30 bg-[#1D1109]/90">
+        <div className="doom-panel-inner flex flex-col overflow-hidden">
+          {/* HUD Header Bar */}
+          <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-white/[0.08] bg-black/40">
             <div className="flex items-center gap-2">
-              <HankoStamp kanji="秘" size="sm" variant="square" className="shrink-0" />
-              <div className="flex flex-col">
-                <span className="text-xs font-calligraphy text-amber-200 font-bold tracking-wider flex items-center gap-1.5">
-                  <LeafVillageIcon className="w-3.5 h-3.5 text-konoha-moss" />
-                  <span>木ノ葉忍術秘伝書 (Shinobi Codex)</span>
-                </span>
-                <span className="text-[9px] font-mono text-parchment-400">suryansh@konoha:~/makimono</span>
-              </div>
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00df81] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00df81]" />
+              </span>
+              <span className="text-[11px] font-mono font-bold text-[#00df81] tracking-wider">
+                SYS_TELEMETRY // SURYANSH
+              </span>
             </div>
 
-            {/* Tab Switcher Styled as Miniature Wooden Plaques */}
-            <div className="flex items-center gap-1">
+            {/* Tab Switcher */}
+            <div className="flex items-center gap-1 bg-black/50 p-0.5 rounded-md border border-white/[0.08]">
               <button
-                onClick={() => setActiveTab('stack')}
-                className={`px-2 py-1 text-[11px] font-serif rounded transition-all ${
+                type="button"
+                onMouseEnter={() => doomsdayAudio.playHover()}
+                onClick={() => switchTab('stack')}
+                className={`px-2 py-1 text-[10px] font-mono rounded transition-colors cursor-pointer ${
                   activeTab === 'stack'
-                    ? 'wooden-plaque text-amber-200 font-bold border-hanko shadow-xs'
-                    : 'text-parchment-400 hover:text-parchment-200 hover:bg-white/5'
+                    ? 'bg-[#00df81]/20 text-[#00ff66] border border-[#00df81]/40 font-bold'
+                    : 'text-[#8ea296] hover:text-white'
                 }`}
               >
-                chakra.json
+                stack.json
               </button>
               <button
-                onClick={() => setActiveTab('diagnostics')}
-                className={`px-2 py-1 text-[11px] font-serif rounded transition-all ${
+                type="button"
+                onMouseEnter={() => doomsdayAudio.playHover()}
+                onClick={() => switchTab('diagnostics')}
+                className={`px-2 py-1 text-[10px] font-mono rounded transition-colors cursor-pointer ${
                   activeTab === 'diagnostics'
-                    ? 'wooden-plaque text-amber-200 font-bold border-hanko shadow-xs'
-                    : 'text-parchment-400 hover:text-parchment-200 hover:bg-white/5'
+                    ? 'bg-[#00df81]/20 text-[#00ff66] border border-[#00df81]/40 font-bold'
+                    : 'text-[#8ea296] hover:text-white'
                 }`}
               >
-                jutsu_diag.sh
+                diag.sh
               </button>
               <button
-                onClick={() => setActiveTab('telemetry')}
-                className={`px-2 py-1 text-[11px] font-serif rounded transition-all ${
+                type="button"
+                onMouseEnter={() => doomsdayAudio.playHover()}
+                onClick={() => switchTab('telemetry')}
+                className={`px-2 py-1 text-[10px] font-mono rounded transition-colors cursor-pointer ${
                   activeTab === 'telemetry'
-                    ? 'wooden-plaque text-amber-200 font-bold border-hanko shadow-xs'
-                    : 'text-parchment-400 hover:text-parchment-200 hover:bg-white/5'
+                    ? 'bg-[#00df81]/20 text-[#00ff66] border border-[#00df81]/40 font-bold'
+                    : 'text-[#8ea296] hover:text-white'
                 }`}
               >
-                mission.log
+                hud.sys
               </button>
             </div>
-          </div>
+          </header>
 
-          {/* Terminal Screen Body (Dark Sumi Ink Wash with Calligraphy Monospace) */}
-          <div className="p-5 font-mono text-xs min-h-[300px] max-h-[350px] overflow-y-auto space-y-3 bg-[#170E08]/95 relative text-parchment-200">
-            {/* Watermark Uzumaki Spiral */}
-            <div className="absolute right-4 bottom-4 opacity-10 pointer-events-none">
-              <UzumakiSpiralIcon className="w-48 h-48 text-hanko" />
-            </div>
-
+          {/* Terminal Body */}
+          <div className="p-5 font-mono text-xs min-h-[295px] max-h-[340px] overflow-y-auto space-y-2.5 bg-[#040705]/90 relative text-[#e5e7eb]">
             {activeTab === 'stack' && (
-              <div className="space-y-1.5 relative z-10 leading-relaxed">
-                <div className="text-amber-300 font-calligraphy text-xs font-bold tracking-wider mb-2">
-                  // 木ノ葉忍者台帳 · Mastered Ninjutsu Stack
+              <div className="space-y-1.5 leading-relaxed">
+                <div className="text-[#00df81] font-bold mb-2 flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5" />
+                  <span>// PROFILE SPECIFICATION &amp; CORE STACK</span>
                 </div>
-                <div><span className="text-amber-400">"shinobi"</span>: <span className="text-emerald-300">"{resumeData.personal.name}"</span>,</div>
-                <div><span className="text-amber-400">"academyRank"</span>: <span className="text-cyan-300">"B.Tech CSE (Artificial Intelligence)"</span>,</div>
-                <div><span className="text-amber-400">"academyBase"</span>: <span className="text-parchment-100">"ABESIT, Ghaziabad (2023-2027)"</span>,</div>
                 <div>
-                  <span className="text-amber-400">"elementalNatures"</span>: [
-                    <span className="text-amber-200">"Java (OOP Architecture)"</span>, 
-                    <span className="text-amber-200">"Python (AI & Data Science)"</span>, 
-                    <span className="text-amber-200">"JavaScript"</span>, 
-                    <span className="text-amber-200">"SQL (3NF Normalization)"</span>
+                  <span className="text-[#8ea296]">"engineer"</span>: <span className="text-[#00ff66]">"{resumeData.personal.name}"</span>,
+                </div>
+                <div>
+                  <span className="text-[#8ea296]">"degree"</span>: <span className="text-white">"B.Tech CSE (Artificial Intelligence)"</span>,
+                </div>
+                <div>
+                  <span className="text-[#8ea296]">"institution"</span>: <span className="text-[#e5e7eb]">"ABESIT, Ghaziabad (2023-2027)"</span>,
+                </div>
+                <div>
+                  <span className="text-[#8ea296]">"languages"</span>: [
+                  <span className="text-[#00df81]">"Java"</span>,{" "}
+                  <span className="text-[#00df81]">"Python"</span>,{" "}
+                  <span className="text-[#00df81]">"JavaScript"</span>,{" "}
+                  <span className="text-[#00df81]">"SQL"</span>,{" "}
+                  <span className="text-[#00df81]">"HTML5/CSS3"</span>
                   ],
                 </div>
                 <div>
-                  <span className="text-amber-400">"masteredJutsu"</span>: [
-                    <span className="text-rose-300">"Artificial Intelligence"</span>,
-                    <span className="text-rose-300">"Deep Learning"</span>,
-                    <span className="text-rose-300">"Natural Language Processing"</span>,
-                    <span className="text-rose-300">"Data Science & Analytics"</span>,
-                    <span className="text-rose-300">"Cybersecurity Incident Response"</span>
+                  <span className="text-[#8ea296]">"domains"</span>: [
+                  <span className="text-emerald-300">"Artificial Intelligence"</span>,{" "}
+                  <span className="text-emerald-300">"Deep Learning"</span>,{" "}
+                  <span className="text-emerald-300">"NLP"</span>,{" "}
+                  <span className="text-emerald-300">"Data Science"</span>,{" "}
+                  <span className="text-emerald-300">"DBMS (3NF)"</span>,{" "}
+                  <span className="text-emerald-300">"Incident Response"</span>
                   ],
                 </div>
                 <div>
-                  <span className="text-amber-400">"sealedScrolls"</span>: <span className="text-emerald-300">"6 Verified Certifications (AWS + Infosys)"</span>,
+                  <span className="text-[#8ea296]">"credentials"</span>: <span className="text-[#00ff66]">"6 Verified Certifications (AWS + Infosys)"</span>,
                 </div>
-                <div><span className="text-amber-400">"readinessState"</span>: <span className="text-cyan-300 font-bold">"OPEN_TO_ENGINEERING_MISSIONS"</span></div>
+                <div>
+                  <span className="text-[#8ea296]">"status"</span>: <span className="text-[#00ff66] font-bold">"OPEN_FOR_INTERNSHIPS"</span>
+                </div>
               </div>
             )}
 
             {activeTab === 'diagnostics' && (
-              <div className="space-y-2 relative z-10">
-                <div className="text-parchment-300 flex items-center justify-between font-mono">
-                  <span>$ ./run_jutsu_diagnostics.sh --senjutsu</span>
-                  <span className="text-amber-300 font-bold">{diagProgress}%</span>
+              <div className="space-y-2.5">
+                <div className="text-[#8ea296] flex items-center justify-between">
+                  <span>$ ./run_profile_diagnostics.sh --verify</span>
+                  <span className="text-[#00ff66] font-bold">{diagProgress}%</span>
                 </div>
-                
-                {/* Progress bar in bamboo / cinnabar style */}
-                <div className="w-full h-2 bg-[#2D1B10] rounded-full overflow-hidden border border-wood-cap/40">
+
+                {/* Progress Bar */}
+                <div className="w-full h-1.5 bg-[#02130a] rounded-sm overflow-hidden border border-emerald-500/30">
                   <div
-                    className="h-full bg-gradient-to-r from-hanko via-amber-600 to-amber-400 transition-all duration-200"
+                    className="h-full bg-gradient-to-r from-[#0a7a4f] via-[#00df81] to-[#00ff66] transition-all duration-200 shadow-[0_0_12px_#00ff66]"
                     style={{ width: `${diagProgress}%` }}
                   />
                 </div>
 
-                <div className="space-y-1.5 pt-2">
+                <div className="space-y-1.5 pt-1">
                   {diagResults.length === 0 ? (
-                    <div className="text-parchment-400 italic py-6 text-center font-serif">
-                      Click the wooden seal below to weave hand seals and verify chakra balance.
+                    <div className="text-[#8ea296] italic py-8 text-center">
+                      Click "Run Diagnostics" below to execute live profile and stack verification.
                     </div>
                   ) : (
-                    diagResults.map((line, idx) => (
+                    diagResults.filter((line): line is string => typeof line === "string").map((line, idx) => (
                       <motion.div
                         key={idx}
                         initial={{ opacity: 0, x: -6 }}
                         animate={{ opacity: 1, x: 0 }}
                         className={`flex items-start gap-2 ${
-                          line.includes("100%") 
-                            ? "text-amber-200 font-bold bg-hanko/20 p-2 rounded border border-hanko/60" 
-                            : "text-parchment-200"
+                          line.includes("100%")
+                            ? "text-[#00ff66] font-bold bg-[#00df81]/10 p-2 rounded border border-[#00df81]/40"
+                            : "text-[#e5e7eb]"
                         }`}
                       >
-                        <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                        <Zap className="w-3.5 h-3.5 text-[#00df81] shrink-0 mt-0.5" />
                         <span>{line}</span>
                       </motion.div>
                     ))
@@ -249,87 +286,60 @@ export const TelemetryTerminal: React.FC = () => {
             )}
 
             {activeTab === 'telemetry' && (
-              <div className="space-y-3 relative z-10">
-                <div className="text-amber-300 font-calligraphy text-xs font-bold tracking-wider">
-                  // 任務遠隔測定 · Mission Telemetry
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 rounded-lg bg-[#24170E] border border-wood-light/40">
-                    <div className="text-parchment-400 text-[10px] flex items-center gap-1 font-serif">
-                      <Cpu className="w-3 h-3 text-amber-400" /> Core Engine
+              <div className="space-y-3">
+                <div className="text-[#00df81] font-bold">// SYSTEM TELEMETRY MATRIX</div>
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="p-2.5 rounded-lg bg-[#02130a]/80 border border-emerald-500/25">
+                    <div className="text-[#8ea296] text-[10px] flex items-center gap-1">
+                      <Cpu className="w-3 h-3 text-[#00df81]" /> CORE KERNEL
                     </div>
-                    <div className="text-parchment-100 font-bold mt-1">Java 21 / Py 3.13</div>
+                    <div className="text-white font-bold mt-1">Java 21 / Py 3.13</div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#24170E] border border-wood-light/40">
-                    <div className="text-parchment-400 text-[10px] flex items-center gap-1 font-serif">
-                      <Database className="w-3 h-3 text-cyan-400" /> Relational Sealing
+                  <div className="p-2.5 rounded-lg bg-[#02130a]/80 border border-emerald-500/25">
+                    <div className="text-[#8ea296] text-[10px] flex items-center gap-1">
+                      <Database className="w-3 h-3 text-[#00df81]" /> DATA LAYER
                     </div>
-                    <div className="text-parchment-100 font-bold mt-1">3NF Relational SQL</div>
+                    <div className="text-white font-bold mt-1">SQL / 3NF DBMS</div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#24170E] border border-wood-light/40">
-                    <div className="text-parchment-400 text-[10px] flex items-center gap-1 font-serif">
-                      <ShieldCheck className="w-3 h-3 text-emerald-400" /> Barrier Defense
+                  <div className="p-2.5 rounded-lg bg-[#02130a]/80 border border-emerald-500/25">
+                    <div className="text-[#8ea296] text-[10px] flex items-center gap-1">
+                      <ShieldCheck className="w-3 h-3 text-[#00df81]" /> DEFENSE
                     </div>
-                    <div className="text-parchment-100 font-bold mt-1">Incident Response</div>
+                    <div className="text-white font-bold mt-1">Incident Response</div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#24170E] border border-wood-light/40">
-                    <div className="text-parchment-400 text-[10px] flex items-center gap-1 font-serif">
-                      <Activity className="w-3 h-3 text-rose-400" /> Cloud Ninjutsu
+                  <div className="p-2.5 rounded-lg bg-[#02130a]/80 border border-emerald-500/25">
+                    <div className="text-[#8ea296] text-[10px] flex items-center gap-1">
+                      <Activity className="w-3 h-3 text-[#00df81]" /> CLOUD OPS
                     </div>
-                    <div className="text-parchment-100 font-bold mt-1">AWS Architecture</div>
+                    <div className="text-white font-bold mt-1">AWS Architecture</div>
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-hanko/15 border border-hanko/40 text-[11px] text-parchment-200 font-serif">
-                  <span className="text-amber-300 font-bold font-calligraphy">忍の道 (Shinobi Creed):</span> Engineering with algorithmic precision, zero latency, and production integrity.
+                <div className="p-3 rounded-lg bg-[#00df81]/10 border border-[#00df81]/30 text-[11px] text-[#e5e7eb] leading-relaxed">
+                  <span className="text-[#00ff66] font-bold">ACTIVE FOCUS:</span>{" "}
+                  {resumeData.profileDiagnostics.currentFocus}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Terminal Interactive Action Bar */}
-          <div className="flex items-center justify-between px-4 py-3 border-t border-wood-cap/30 bg-[#1D1109]/90">
-            <div className="flex items-center gap-2 text-[11px] font-mono text-parchment-300">
-              <span className="w-2 h-2 rounded-full bg-hanko animate-ping" />
-              <span className="text-amber-300 font-serif font-semibold">CHAKRA: 100% AWAKENED</span>
+          {/* Terminal Footer Action Bar */}
+          <div className="flex items-center justify-between px-4 py-3 border-t border-white/[0.08] bg-black/40">
+            <div className="flex items-center gap-2 text-[10px] font-mono text-[#8ea296]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00ff66] animate-pulse" />
+              <span className="text-emerald-300 font-semibold">{resumeData.profileDiagnostics.systemHealth}</span>
             </div>
 
-            {/* Execute Button Styled as Rustic Wooden Plaque */}
             <button
+              type="button"
+              onMouseEnter={() => doomsdayAudio.playHover()}
               onClick={runDiagnostics}
               disabled={isRunningDiag}
-              className="wooden-plaque px-4 py-2 rounded-lg text-xs font-serif text-parchment-100 font-bold border border-wood-cap hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 shadow-md disabled:opacity-50"
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-md text-[11px] font-mono uppercase tracking-wider border border-[#00df81] bg-[#00df81] text-[#021008] font-bold hover:bg-white hover:border-white hover:text-black transition-all shadow-[0_0_16px_rgba(0,223,129,0.28)] disabled:opacity-50 cursor-pointer doom-border-beam"
             >
-              {isRunningDiag ? (
-                <>
-                  <Flame className="w-3.5 h-3.5 animate-spin text-amber-300" />
-                  <span className="font-calligraphy">Weaving Hand Seals...</span>
-                </>
-              ) : (
-                <>
-                  <HankoStamp kanji="検" size="sm" variant="circle" className="w-4 h-4 text-[9px] border-amber-300 text-amber-200 bg-transparent shadow-none" />
-                  <span className="font-calligraphy">Execute Diagnostics</span>
-                </>
-              )}
+              <Play className="w-3 h-3 fill-current" />
+              <span>{isRunningDiag ? "Running..." : "Run Diagnostics"}</span>
             </button>
-          </div>
-        </div>
-
-        {/* Bottom Wooden Roller Spindle of the Ninjutsu Scroll */}
-        <div className="relative z-20 flex items-center justify-between -mt-2 px-2">
-          {/* Left Brass Finial */}
-          <div className="w-5 sm:w-7 h-6 sm:h-8 rounded-l-md scroll-brass-cap flex items-center justify-center shadow-md">
-            <div className="w-1.5 h-full bg-amber-200/40 rounded-l" />
-          </div>
-
-          {/* Wooden Roller Cylinder */}
-          <div className="flex-1 h-5 scroll-wood-roller rounded-xs mx-0.5 relative flex items-center justify-center overflow-hidden">
-            <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-hanko/70 to-transparent" />
-          </div>
-
-          {/* Right Brass Finial */}
-          <div className="w-5 sm:w-7 h-6 sm:h-8 rounded-r-md scroll-brass-cap flex items-center justify-center shadow-md">
-            <div className="w-1.5 h-full bg-amber-200/40 rounded-r" />
           </div>
         </div>
       </motion.div>

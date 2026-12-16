@@ -1,8 +1,44 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+function doomsdayAssetProbe(): Plugin {
+  const getManifest = (rootDir: string) => {
+    const publicDir = path.resolve(rootDir, 'public')
+    return {
+      video: fs.existsSync(path.join(publicDir, 'assets', 'doomsday-bg.mp4')),
+      image: fs.existsSync(path.join(publicDir, 'assets', 'doomsday-bg.jpg')),
+      audio: fs.existsSync(path.join(publicDir, 'audio', 'doomsday-theme.mp3')),
+    }
+  }
+
+  let root = process.cwd()
+
+  return {
+    name: 'doomsday-asset-probe',
+    configResolved(config) {
+      root = config.root
+    },
+    configureServer(server) {
+      server.middlewares.use('/doomsday-manifest.json', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        res.setHeader('Cache-Control', 'no-cache')
+        res.end(JSON.stringify(getManifest(root)))
+      })
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'doomsday-manifest.json',
+        source: JSON.stringify(getManifest(root)),
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [react(), doomsdayAssetProbe()],
 })

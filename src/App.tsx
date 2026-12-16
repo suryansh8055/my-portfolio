@@ -16,6 +16,7 @@ import { ResumeModal } from "./components/ResumeModal";
 import { ProjectModal } from "./components/ProjectModal";
 import { ToastContainer } from "./components/Toast";
 import { DoomsdayAudioHUD } from "./components/DoomsdayAudioHUD";
+import { TacticalCursor } from "./components/TacticalCursor";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -99,6 +100,9 @@ const PortfolioContent: React.FC = () => {
 
       {/* Persistent Floating Sound ON / OFF HUD Control */}
       <DoomsdayAudioHUD />
+
+      {/* Custom Desktop HUD Tactical Reticle Cursor */}
+      <TacticalCursor />
 
       {/* Interactive Modals & System Overlays */}
       <CommandPalette />

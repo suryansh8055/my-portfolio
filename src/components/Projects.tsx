@@ -31,12 +31,12 @@ export const Projects: React.FC = () => {
     >
       {/* Section Header */}
       <div className="flex flex-col items-center text-center space-y-3 mb-14">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-emerald-500/35 bg-[#02130a]/85 text-[#00df81] text-[11px] font-mono tracking-widest uppercase">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md border border-[#10b981]/40 bg-[#0f1412]/90 text-[#00ff66] text-[11px] font-mono tracking-widest uppercase">
           <FolderGit2 className="w-3.5 h-3.5 text-[#00ff66]" />
-          <DecryptText text="SECTOR 03 // BUILT & DEPLOYED SYSTEMS" speedMs={18} />
+          <DecryptText text="SECTOR 03 // THE ARMORY & DEPLOYED SYSTEMS" speedMs={18} />
         </div>
-        <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight doom-text-glow">
-          <DecryptText text="FEATURED PROJECTS" className="doom-energy-sweep" speedMs={32} />
+        <h2 className="text-3xl sm:text-5xl font-black text-[#e2e8f0] font-cinzel tracking-[0.06em] doom-text-glow">
+          <DecryptText text="THE ARMORY // MISSIONS" className="doom-energy-sweep" speedMs={32} />
         </h2>
         <p className="text-[#8ea296] text-sm sm:text-base max-w-2xl font-sans">
           Production-grade web applications and relational data systems built with precision engineering and clean architecture.
@@ -93,8 +93,8 @@ export const Projects: React.FC = () => {
                 onMouseEnter={() => doomsdayAudio.playHover()}
                 className="h-full"
               >
-              <div className="doom-panel-shell shadow-doom-card group h-full">
-                <div className="doom-panel-inner p-6 flex flex-col justify-between doom-border-beam">
+              <div className="doom-armor-shell shadow-doom-card group h-full">
+                <div className="doom-armor-inner armor-plate p-6 flex flex-col justify-between doom-border-beam">
                   <div>
                     {/* Header Metadata */}
                     <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-white/[0.08]">

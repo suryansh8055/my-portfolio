@@ -143,9 +143,9 @@ export const TelemetryTerminal: React.FC = () => {
           rotateY: { type: "spring", stiffness: 280, damping: 24 },
           y: { duration: isZeroG ? 3.5 : 6.5, repeat: Infinity, ease: "easeInOut" },
         }}
-        className="doom-panel-shell shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
+        className="doom-armor-shell shadow-[0_24px_60px_rgba(0,0,0,0.88)]"
       >
-        <div className="doom-panel-inner flex flex-col overflow-hidden">
+        <div className="doom-armor-inner armor-plate flex flex-col overflow-hidden">
           {/* HUD Header Bar */}
           <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-white/[0.08] bg-black/40">
             <div className="flex items-center gap-2">

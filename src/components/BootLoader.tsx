@@ -1,27 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ShieldAlert, Terminal, Play, SkipForward, CheckCircle2 } from "lucide-react";
+import { ShieldAlert, SkipForward, CheckCircle2, Zap } from "lucide-react";
 import { doomsdayAudio } from "../utils/doomsdayAudio";
 
 interface BootLoaderProps {
   onComplete: () => void;
 }
 
-const DIAGNOSTIC_STEPS = [
-  { progress: 20, label: "INITIALIZING SYSTEM..." },
-  { progress: 45, label: "LOADING DOOMSDAY PROTOCOL // LATVERIAN HUD..." },
-  { progress: 72, label: "CALIBRATING NEURAL & DATABASE KERNEL..." },
-  { progress: 90, label: "DECRYPTING SURYANSH SHARMA DOSSIER..." },
-  { progress: 100, label: "ACCESS GRANTED // SYSTEMS ONLINE" },
+const SEQUENCE_STEPS = [
+  { progress: 24, status: "LATVERIAN KERNEL // ONLINE" },
+  { progress: 52, status: "SORCERY & TITANIUM HUD // SYNCED" },
+  { progress: 80, status: "SURYANSH SHARMA DOSSIER // DECRYPTED" },
+  { progress: 100, status: "DOOMSDAY PROTOCOL // AUTHORIZED" },
 ];
 
 export const BootLoader: React.FC<BootLoaderProps> = ({ onComplete }) => {
-  const [phase, setPhase] = useState<"idle" | "running" | "granted">("idle");
+  const [phase, setPhase] = useState<"idle" | "entering" | "granted">("idle");
   const [progress, setProgress] = useState(0);
-  const [logs, setLogs] = useState<string[]>([
-    "DOOMSDAY_OS v8.0 // STANDBY",
-    "AWAITING DIAGNOSTIC AUTHORIZATION...",
-  ]);
+  const [statusLine, setStatusLine] = useState("DOOMSDAY PROTOCOL // AWAITING ENTRY");
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -31,187 +27,251 @@ export const BootLoader: React.FC<BootLoaderProps> = ({ onComplete }) => {
     };
   }, []);
 
-  const clearAllTimers = () => {
+  const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
   };
 
-  const handleRunDiagnostics = () => {
+  const handleEnterPortfolio = () => {
     if (phase !== "idle") return;
-    setPhase("running");
-    setProgress(8);
-    setLogs([]);
+    setPhase("entering");
 
+    // Unlock audio engine & fire iconic bass "BWAAAM" impact inside user gesture
     try {
       doomsdayAudio.enable();
-      doomsdayAudio.playClick();
+      doomsdayAudio.playBwaaam();
     } catch {
-      // Safe audio fallback
+      // Audio playback must never interrupt portfolio entrance
     }
 
-    clearAllTimers();
-
-    // 2-second cinematic sequence
-    DIAGNOSTIC_STEPS.forEach((step, idx) => {
-      const delay = idx * 380;
-      const tId = window.setTimeout(() => {
-        setLogs((prev) => [...prev, step.label]);
+    SEQUENCE_STEPS.forEach((step, idx) => {
+      const t = window.setTimeout(() => {
         setProgress(step.progress);
-
+        setStatusLine(step.status);
         try {
-          if (idx === DIAGNOSTIC_STEPS.length - 1) {
-            setPhase("granted");
-            doomsdayAudio.playPowerUp();
-          } else {
+          if (idx < SEQUENCE_STEPS.length - 1) {
             doomsdayAudio.playBootBeep(idx);
+          } else {
+            doomsdayAudio.playPowerUp();
           }
         } catch {
-          // Ignore audio errors
+          // Ignore sound failure
         }
-      }, delay);
-      timersRef.current.push(tId);
+      }, idx * 360 + 80);
+      timersRef.current.push(t);
     });
 
-    // Complete cleanly after ~2.0 seconds and reveal portfolio
-    const finishTimer = window.setTimeout(() => {
+    const grantedTimer = window.setTimeout(() => {
+      setPhase("granted");
+    }, 1520);
+    timersRef.current.push(grantedTimer);
+
+    const exitTimer = window.setTimeout(() => {
+      clearTimers();
       onComplete();
-    }, 2050);
-    timersRef.current.push(finishTimer);
+    }, 1880);
+    timersRef.current.push(exitTimer);
   };
 
   const handleSkip = () => {
-    clearAllTimers();
+    clearTimers();
+    try {
+      doomsdayAudio.playClick();
+    } catch {
+      // Safe fallback
+    }
     onComplete();
   };
 
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.03, filter: "blur(6px)", pointerEvents: "none" }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#020504] text-[#e5e7eb] overflow-hidden select-none"
+      exit={{ opacity: 0, scale: 1.04 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#030504] overflow-hidden select-none px-4"
     >
-      {/* Safe Background Texture Layer */}
-      <img
-        src="./assets/doomsday-bg.jpg"
-        alt=""
-        onError={(e) => {
-          e.currentTarget.style.display = "none";
+      {/* Volumetric Mystic Emerald Aura */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 44%, rgba(0, 255, 102, 0.16) 0%, rgba(16, 185, 129, 0.06) 34%, rgba(3, 5, 4, 0.96) 72%)",
         }}
-        className="absolute inset-0 w-full h-full object-cover opacity-20 grayscale brightness-75 pointer-events-none"
-      />
-      <div className="absolute inset-0 bg-[#0b8f58] opacity-45 mix-blend-color pointer-events-none" />
-      <div className="absolute inset-0 tactical-grid opacity-60 pointer-events-none" />
-      <div className="absolute inset-0 hud-scanlines opacity-45 pointer-events-none" />
-
-      {/* Pulsing Emerald Core Aura */}
-      <motion.div
-        animate={{ scale: [1, 1.18, 1], opacity: [0.22, 0.42, 0.22] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute w-[520px] h-[520px] bg-[#00df81]/20 rounded-full blur-[135px] pointer-events-none"
       />
 
-      <div className="relative z-10 w-full max-w-lg px-5 flex flex-col items-center">
-        {/* SS Brand Emblem */}
-        <motion.div
-          animate={{ scale: [1, 1.04, 1] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-          className="w-20 h-20 mb-6 rounded-xl overflow-hidden border border-[#00df81]/40 bg-[#0a0c0a] p-1 shadow-[0_0_40px_rgba(0,255,102,0.28)] relative flex items-center justify-center"
-        >
-          <img
-            src="./assets/logo_ss.png"
-            alt="Suryansh Sharma Logo"
-            className="w-full h-full object-contain"
-          />
-        </motion.div>
+      {/* Tactical HUD Scanlines & Grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(0, 255, 102, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 255, 102, 0.1) 1px, transparent 1px)",
+          backgroundSize: "52px 52px",
+        }}
+      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hud-scanlines" />
 
-        {/* Header */}
-        <div className="flex items-center gap-2 text-[11px] uppercase font-mono tracking-[0.22em] text-[#00df81] mb-1.5">
-          <ShieldAlert className="w-3.5 h-3.5 text-[#00ff66]" />
-          <span>DOOMSDAY_PROTOCOL // TERMINAL GATE</span>
+      {/* Rotating Outer Mystic Rings Centered Around Custom SS Emblem */}
+      <div className="relative z-10 flex flex-col items-center max-w-lg w-full">
+        <div className="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center mb-6">
+          {/* Outer Geometric Rune Ring */}
+          <motion.svg
+            viewBox="0 0 240 240"
+            animate={{ rotate: 360 }}
+            transition={{ duration: phase === "entering" ? 6 : 26, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-0 w-full h-full drop-shadow-[0_0_16px_rgba(0,255,102,0.35)]"
+          >
+            <circle
+              cx="120"
+              cy="120"
+              r="112"
+              fill="none"
+              stroke="rgba(0, 255, 102, 0.25)"
+              strokeWidth="1"
+              strokeDasharray="10 6 3 6"
+            />
+            <polygon
+              points="120,12 214,66 214,174 120,228 26,174 26,66"
+              fill="none"
+              stroke="rgba(16, 185, 129, 0.42)"
+              strokeWidth="1.25"
+            />
+            <circle cx="120" cy="8" r="2.5" fill="#00ff66" />
+            <circle cx="120" cy="232" r="2.5" fill="#00ff66" />
+          </motion.svg>
+
+          {/* Counter-Rotating Inner Arcane-Tech Ring */}
+          <motion.svg
+            viewBox="0 0 200 200"
+            animate={{ rotate: -360 }}
+            transition={{ duration: phase === "entering" ? 4.5 : 18, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-5 w-[calc(100%-2.5rem)] h-[calc(100%-2.5rem)]"
+          >
+            <circle
+              cx="100"
+              cy="100"
+              r="90"
+              fill="none"
+              stroke="rgba(45, 212, 191, 0.35)"
+              strokeWidth="1.2"
+              strokeDasharray="18 8 4 8"
+            />
+            <rect
+              x="36"
+              y="36"
+              width="128"
+              height="128"
+              rx="10"
+              fill="none"
+              stroke="rgba(0, 255, 102, 0.22)"
+              strokeWidth="1"
+            />
+          </motion.svg>
+
+          {/* Emblem Housing Plate */}
+          <motion.div
+            animate={
+              phase === "entering"
+                ? { scale: [1, 1.07, 1], filter: ["brightness(1)", "brightness(1.3)", "brightness(1.05)"] }
+                : { scale: [1, 1.02, 1] }
+            }
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+            className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl armor-plate flex items-center justify-center p-3 shadow-[0_0_45px_rgba(0,255,102,0.28)]"
+          >
+            <img
+              src="./assets/logo-ss.png"
+              alt="Suryansh Sharma — Doomsday Protocol Emblem"
+              className="w-full h-full object-contain drop-shadow-[0_0_20px_rgba(0,255,102,0.55)]"
+            />
+          </motion.div>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-black font-display tracking-wider text-white mb-5 doom-text-glow text-center">
-          SURYANSH SHARMA
-        </h1>
-
-        {/* Terminal Readout Window */}
-        <div className="w-full doom-panel-shell mb-6 shadow-[0_18px_50px_rgba(0,0,0,0.85)]">
-          <div className="doom-panel-inner p-4 sm:p-5 bg-[#040705]/95">
-            <div className="flex items-center justify-between text-[10px] font-mono text-[#8ea296] pb-2.5 mb-3 border-b border-white/[0.08]">
-              <span className="flex items-center gap-1.5 text-[#00df81] font-bold">
-                <Terminal className="w-3.5 h-3.5" />
-                SYS_DIAGNOSTICS.SH
-              </span>
-              <span className="text-[#00ff66] font-bold">{progress}%</span>
+        {/* Armored Control Card */}
+        <div className="w-full doom-armor-shell shadow-[0_24px_80px_rgba(0,0,0,0.9)]">
+          <div className="doom-armor-inner armor-plate p-6 sm:p-7 space-y-5 text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00ff66]/10 border border-[#00ff66]/35 text-[11px] font-mono text-[#00ff66] uppercase tracking-[0.22em]">
+              <ShieldAlert className="w-3.5 h-3.5 animate-pulse" />
+              <span>DOOMSDAY PROTOCOL // LATVERIA_NODE</span>
             </div>
 
-            {/* Scrolling Status Lines */}
-            <div className="font-mono text-xs space-y-1.5 min-h-[112px] max-h-[140px] overflow-hidden">
-              {logs.map((line, i) => {
-                const isGranted = line.includes("ACCESS GRANTED");
-                return (
-                  <motion.div
-                    key={`${line}-${i}`}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.18 }}
-                    className={`flex items-center gap-2 ${
-                      isGranted
-                        ? "text-[#00ff66] font-bold pt-1"
-                        : "text-[#00df81]/90"
+            <div className="space-y-1.5">
+              <h1 className="font-cinzel text-2xl sm:text-3xl font-extrabold tracking-[0.14em] text-[#e2e8f0] uppercase doom-text-glow">
+                SURYANSH SHARMA
+              </h1>
+              <p className="text-[11px] font-mono text-[#94a3b8] tracking-[0.18em] uppercase">
+                {statusLine}
+              </p>
+            </div>
+
+            {/* Energy Progress Bar */}
+            <div className="space-y-2 text-left">
+              <div className="flex items-center justify-between text-[10px] font-mono text-[#94a3b8]">
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      phase === "granted"
+                        ? "bg-[#00ff66] shadow-[0_0_8px_#00ff66]"
+                        : phase === "entering"
+                        ? "bg-[#2dd4bf] animate-ping"
+                        : "bg-[#10b981]"
                     }`}
-                  >
-                    {isGranted ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#00ff66] shrink-0" />
-                    ) : (
-                      <span className="text-[#00ff66] font-bold">&gt;</span>
-                    )}
-                    <span className="truncate">{line}</span>
-                  </motion.div>
-                );
-              })}
+                  />
+                  {phase === "granted"
+                    ? "CLEARANCE CONFIRMED"
+                    : phase === "entering"
+                    ? "IGNITING CORE SYSTEMS"
+                    : "SYSTEM READY // ARMOR LOCKED"}
+                </span>
+                <span className="text-[#00ff66] font-bold tabular-nums">{progress}%</span>
+              </div>
+
+              <div className="h-1.5 w-full rounded-full bg-black/70 border border-[#10b981]/25 overflow-hidden">
+                <motion.div
+                  initial={{ width: "0%" }}
+                  animate={{ width: `${phase === "idle" ? 12 : progress}%` }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                  className="h-full bg-gradient-to-r from-[#059669] via-[#10b981] to-[#00ff66] shadow-[0_0_16px_rgba(0,255,102,0.85)]"
+                />
+              </div>
             </div>
 
-            {/* Progress Bar */}
-            <div className="w-full h-1.5 bg-[#0a0c0a] rounded-sm overflow-hidden p-[1px] border border-[#00df81]/40 mt-4">
-              <motion.div
-                className="h-full bg-gradient-to-r from-[#0a7a4f] via-[#00df81] to-[#00ff66] shadow-[0_0_16px_#00ff66]"
-                initial={{ width: "0%" }}
-                animate={{ width: `${progress}%` }}
-                transition={{ ease: "easeOut", duration: 0.2 }}
-              />
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleEnterPortfolio}
+                disabled={phase !== "idle"}
+                className="w-full flex-1 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#059669] via-[#10b981] to-[#00ff66] text-[#030504] font-display font-extrabold text-xs sm:text-sm uppercase tracking-[0.18em] hover:brightness-110 transition-all shadow-[0_0_28px_rgba(0,255,102,0.45)] cursor-pointer disabled:opacity-75 disabled:cursor-default"
+              >
+                {phase === "granted" ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    ACCESS GRANTED
+                  </>
+                ) : phase === "entering" ? (
+                  <>
+                    <Zap className="w-4 h-4 animate-pulse" />
+                    ENGAGING SYSTEMS...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4 fill-current" />
+                    ENTER PORTFOLIO
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSkip}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-xl bg-[#0f1412] border border-[#10b981]/30 hover:border-[#00ff66]/60 text-[11px] font-mono uppercase tracking-wider text-[#94a3b8] hover:text-[#e2e8f0] transition-colors cursor-pointer"
+              >
+                <SkipForward className="w-3.5 h-3.5 text-[#00ff66]" />
+                Skip
+              </button>
             </div>
           </div>
-        </div>
-
-        {/* Action Buttons: Run Diagnostics + Skip */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
-          <button
-            type="button"
-            onClick={handleRunDiagnostics}
-            disabled={phase !== "idle"}
-            className="w-full sm:flex-1 py-3 px-5 rounded-md border-2 border-[#00df81] bg-[#00df81] text-[#021008] font-mono text-xs font-bold uppercase tracking-wider hover:bg-white hover:border-white hover:text-black shadow-[0_0_25px_rgba(0,223,129,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-wait"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            <span>
-              {phase === "idle"
-                ? "Run Diagnostics"
-                : phase === "granted"
-                ? "Access Granted..."
-                : "Running Diagnostics..."}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSkip}
-            className="w-full sm:w-auto py-3 px-4 rounded-md border border-white/[0.14] bg-[#0a0c0a]/90 text-[#8ea296] hover:text-white hover:border-[#00df81]/60 font-mono text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <span>Skip</span>
-            <SkipForward className="w-3.5 h-3.5" />
-          </button>
         </div>
       </div>
     </motion.div>

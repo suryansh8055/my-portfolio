@@ -19,9 +19,9 @@ export const ToastContainer: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="pointer-events-auto doom-panel-shell shadow-[0_12px_35px_rgba(0,0,0,0.85)]"
+            className="pointer-events-auto doom-armor-shell shadow-[0_12px_35px_rgba(0,0,0,0.85)]"
           >
-            <div className="doom-panel-inner flex items-center justify-between gap-3 px-4 py-3 text-xs font-mono">
+            <div className="doom-armor-inner armor-plate flex items-center justify-between gap-3 px-4 py-3 text-xs font-mono">
               <div className="flex items-center gap-2.5 min-w-0">
                 {toast.type === "info" ? (
                   <Terminal className="w-4 h-4 text-[#00df81] shrink-0" />

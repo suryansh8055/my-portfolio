@@ -18,9 +18,9 @@ import { doomsdayAudio } from "../utils/doomsdayAudio";
 
 const NAV_ITEMS = [
   { name: "Overview", href: "#hero", id: "hero", code: "01", icon: Zap },
-  { name: "Systems", href: "#architecture", id: "architecture", code: "02", icon: Code2 },
-  { name: "Projects", href: "#projects", id: "projects", code: "03", icon: FolderGit2 },
-  { name: "Experience", href: "#flightlog", id: "flightlog", code: "04", icon: Briefcase },
+  { name: "Dossier", href: "#architecture", id: "architecture", code: "02", icon: Code2 },
+  { name: "Armory", href: "#projects", id: "projects", code: "03", icon: FolderGit2 },
+  { name: "Flight Log", href: "#flightlog", id: "flightlog", code: "04", icon: Briefcase },
   { name: "Vault", href: "#vault", id: "vault", code: "05", icon: Award },
   { name: "Contact", href: "#contact", id: "contact", code: "06", icon: Send },
 ];
@@ -54,9 +54,9 @@ export const Navbar: React.FC = () => {
         initial={{ y: -40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-auto doom-panel-shell max-w-5xl w-full shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
+        className="pointer-events-auto doom-armor-shell max-w-5xl w-full shadow-[0_12px_40px_rgba(0,0,0,0.85)]"
       >
-        <div className="doom-panel-inner px-3.5 sm:px-5 py-1.5 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="doom-armor-inner armor-plate px-3.5 sm:px-5 py-1.5 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Logo */}
           <a
             href="#hero"
@@ -66,9 +66,9 @@ export const Navbar: React.FC = () => {
             aria-label="Suryansh Sharma — Back to top"
           >
             <img
-              src="./assets/logo_ss.png"
+              src="./assets/logo-ss.png"
               alt="Suryansh Sharma Logo"
-              className="h-9 w-9 sm:h-11 sm:w-11 object-contain rounded-lg transition-all duration-200 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(0,223,129,0.28)] group-hover:drop-shadow-[0_0_18px_rgba(0,255,102,0.55)]"
+              className="h-9 w-9 sm:h-11 sm:w-11 object-contain rounded-lg transition-all duration-200 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(16,185,129,0.3)] group-hover:drop-shadow-[0_0_18px_rgba(0,255,102,0.6)]"
             />
           </a>
 
@@ -169,9 +169,9 @@ export const Navbar: React.FC = () => {
             initial={{ opacity: 0, y: -12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.96 }}
-            className="lg:hidden pointer-events-auto absolute top-20 inset-x-4 doom-panel-shell shadow-2xl z-50"
+            className="lg:hidden pointer-events-auto absolute top-20 inset-x-4 doom-armor-shell shadow-2xl z-50"
           >
-            <div className="doom-panel-inner p-4">
+            <div className="doom-armor-inner armor-plate p-4">
               <div className="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3">
                 <span className="text-xs font-mono font-bold text-[#00df81] uppercase tracking-widest flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#00ff66] animate-pulse" />

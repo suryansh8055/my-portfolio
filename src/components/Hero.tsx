@@ -77,23 +77,29 @@ export const Hero: React.FC = () => {
             <span className="font-semibold">{resumeData.personal.statusBadge}</span>
           </motion.div>
 
-          {/* Futuristic Display Heading with Glitch-Decrypt & Emerald Sweep */}
-          <div className="space-y-3">
-            <div className="text-[11px] font-mono text-[#8ea296] tracking-[0.22em] uppercase flex items-center gap-2">
-              <span className="text-[#00df81]">SECTOR 01 //</span>
-              <DecryptText
-                text="IDENTITY & COMMAND OVERVIEW"
-                triggerOnView={false}
-                speedMs={20}
-              />
+          {/* Futuristic Display Heading with Flanking HUD Coordinates & Emerald Sweep */}
+          <div className="space-y-3 w-full">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-[#94a3b8] tracking-[0.22em] uppercase">
+              <div className="flex items-center gap-2">
+                <span className="text-[#00ff66] font-bold">SECTOR 01 //</span>
+                <DecryptText
+                  text="IDENTITY & COMMAND OVERVIEW"
+                  triggerOnView={false}
+                  speedMs={20}
+                />
+              </div>
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-0.5 rounded bg-[#0f1412]/80 border border-[#10b981]/30 text-[10px] text-[#2dd4bf]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00ff66] animate-pulse" />
+                <span>28.6692° N / 77.4538° E</span>
+              </div>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight font-display text-white leading-[1.05] doom-text-glow">
+            <h1 className="text-4xl sm:text-6xl xl:text-[4.25rem] font-black tracking-[0.06em] font-cinzel text-[#e2e8f0] leading-[1.06] doom-text-glow drop-shadow-[0_10px_28px_rgba(0,0,0,0.9)]">
               <DecryptText
                 text={resumeData.personal.preferredName.toUpperCase()}
                 triggerOnView={false}
                 speedMs={35}
-                className="text-white"
+                className="text-[#e2e8f0]"
               />{" "}
               <DecryptText
                 text="SHARMA"
@@ -129,7 +135,7 @@ export const Hero: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.16 }}
             onMouseEnter={() => doomsdayAudio.playHover()}
-            className="relative p-4 rounded-lg border border-white/[0.08] hover:border-[#00df81]/45 bg-[#111412]/80 backdrop-blur-md max-w-2xl doom-border-beam transition-colors"
+            className="relative p-4 rounded-lg border border-[#10b981]/25 hover:border-[#00ff66]/55 armor-plate max-w-2xl doom-border-beam transition-colors"
           >
             <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00df81]" />
             <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00df81]" />

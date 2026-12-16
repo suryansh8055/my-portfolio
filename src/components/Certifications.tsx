@@ -38,7 +38,7 @@ export const Certifications: React.FC = () => {
           <Award className="w-3.5 h-3.5 text-[#00ff66]" />
           <DecryptText text="SECTOR 05 // CREDENTIALS & CERTIFICATIONS VAULT" speedMs={18} />
         </div>
-        <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight doom-text-glow">
+        <h2 className="text-3xl sm:text-5xl font-black text-[#e2e8f0] font-cinzel tracking-[0.06em] doom-text-glow">
           <DecryptText text="VERIFIED CREDENTIALS" className="doom-energy-sweep" speedMs={30} />
         </h2>
         <p className="text-[#8ea296] text-sm sm:text-base max-w-xl font-sans">
@@ -81,8 +81,8 @@ export const Certifications: React.FC = () => {
               onMouseEnter={() => doomsdayAudio.playHover()}
               className="h-full"
             >
-              <div className="doom-panel-shell shadow-doom-card group h-full">
-                <div className="doom-panel-inner p-6 flex flex-col justify-between relative overflow-hidden doom-border-beam">
+              <div className="doom-armor-shell shadow-doom-card group h-full">
+                <div className="doom-armor-inner armor-plate p-6 flex flex-col justify-between relative overflow-hidden doom-border-beam">
                   <div>
                     {/* Header Badge & Date */}
                     <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-white/[0.08]">

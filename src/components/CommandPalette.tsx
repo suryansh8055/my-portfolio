@@ -159,10 +159,10 @@ export const CommandPalette: React.FC = () => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: -10 }}
           transition={{ duration: 0.18 }}
-          className="w-full max-w-xl doom-panel-shell shadow-[0_24px_70px_rgba(0,0,0,0.9)]"
+          className="w-full max-w-xl doom-armor-shell shadow-[0_24px_70px_rgba(0,0,0,0.9)]"
           onClick={(e: React.MouseEvent) => e.stopPropagation()}
         >
-          <div className="doom-panel-inner overflow-hidden">
+          <div className="doom-armor-inner armor-plate overflow-hidden">
             {/* Search Input Bar */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.08] bg-black/40">
               <Search className="w-4 h-4 text-[#00ff66] shrink-0" />

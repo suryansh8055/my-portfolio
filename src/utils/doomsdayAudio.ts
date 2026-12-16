@@ -1,7 +1,6 @@
 export interface DoomsdayAssetManifest {
-  video: boolean;
-  image: boolean;
   audio: boolean;
+  logo: boolean;
 }
 
 type AudioMode = "mp3" | "synth";
@@ -14,8 +13,8 @@ class DoomsdayAudioEngine {
   private mp3Audio: HTMLAudioElement | null = null;
 
   private _isEnabled = false;
-  private _mode: AudioMode = "mp3";
-  private hasCustomMp3 = true;
+  private _mode: AudioMode = "synth";
+  private hasCustomMp3 = false;
   private lastHoverAt = 0;
   private listeners: Set<() => void> = new Set();
 
@@ -39,7 +38,7 @@ class DoomsdayAudioEngine {
       try {
         fn();
       } catch {
-        // Ignore subscriber error
+        // Ignore subscriber faults
       }
     });
   }
@@ -81,60 +80,62 @@ class DoomsdayAudioEngine {
 
       const ambientGain = ctx.createGain();
       ambientGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      ambientGain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 2.0);
+      ambientGain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 2.2);
       ambientGain.connect(this.masterGain);
       this.ambientGain = ambientGain;
 
       const filter = ctx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(220, ctx.currentTime);
-      filter.Q.setValueAtTime(3.2, ctx.currentTime);
+      filter.frequency.setValueAtTime(210, ctx.currentTime);
+      filter.Q.setValueAtTime(3.6, ctx.currentTime);
       filter.connect(ambientGain);
 
+      // Slow breathing LFO over filter cutoff
       const lfo = ctx.createOscillator();
       const lfoDepth = ctx.createGain();
       lfo.type = "sine";
-      lfo.frequency.setValueAtTime(0.09, ctx.currentTime);
-      lfoDepth.gain.setValueAtTime(140, ctx.currentTime);
+      lfo.frequency.setValueAtTime(0.08, ctx.currentTime);
+      lfoDepth.gain.setValueAtTime(145, ctx.currentTime);
       lfo.connect(lfoDepth);
       lfoDepth.connect(filter.frequency);
       lfo.start();
 
-      const freqs = [
-        { f: 36.71, type: "sawtooth" as OscillatorType, vol: 0.35 },
-        { f: 36.98, type: "sawtooth" as OscillatorType, vol: 0.32 },
-        { f: 55.0, type: "triangle" as OscillatorType, vol: 0.25 },
-        { f: 73.42, type: "sine" as OscillatorType, vol: 0.22 },
-        { f: 87.31, type: "sine" as OscillatorType, vol: 0.1 },
+      // Deep dark D-minor Doomsday pad
+      const voices = [
+        { f: 36.71, type: "sawtooth" as OscillatorType, vol: 0.34 }, // D1 sub
+        { f: 37.04, type: "sawtooth" as OscillatorType, vol: 0.30 }, // Detuned D1
+        { f: 55.0, type: "triangle" as OscillatorType, vol: 0.24 },  // A1 fifth
+        { f: 73.42, type: "sine" as OscillatorType, vol: 0.22 },     // D2 octave
+        { f: 87.31, type: "sine" as OscillatorType, vol: 0.11 },     // F2 dark minor third
       ];
 
       const created: AudioNode[] = [lfo, lfoDepth, filter, ambientGain];
 
-      freqs.forEach(({ f, type, vol }) => {
+      voices.forEach(({ f, type, vol }) => {
         const osc = ctx.createOscillator();
-        const oscGain = ctx.createGain();
+        const g = ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(f, ctx.currentTime);
-        oscGain.gain.setValueAtTime(vol, ctx.currentTime);
-        osc.connect(oscGain);
-        oscGain.connect(filter);
+        g.gain.setValueAtTime(vol, ctx.currentTime);
+        osc.connect(g);
+        g.connect(filter);
         osc.start();
-        created.push(osc, oscGain);
+        created.push(osc, g);
       });
 
       this.droneNodes = created;
     } catch {
-      // Gracefully ignore audio failure
+      // Safe fallback
     }
   }
 
   private stopAmbientDrone() {
     try {
       if (this.ctx && this.ambientGain) {
-        this.ambientGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.15);
+        this.ambientGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.16);
       }
     } catch {
-      // Ignore teardown errors
+      // Ignore teardown failure
     }
 
     const nodes = [...this.droneNodes];
@@ -150,7 +151,7 @@ class DoomsdayAudioEngine {
           // Ignore teardown errors
         }
       });
-    }, 240);
+    }, 260);
   }
 
   private startMp3Track() {
@@ -159,7 +160,7 @@ class DoomsdayAudioEngine {
         this.mp3Audio = new Audio("./audio/doomsday-theme.mp3");
         this.mp3Audio.preload = "auto";
         this.mp3Audio.loop = true;
-        this.mp3Audio.volume = 0.35;
+        this.mp3Audio.volume = 0.34;
         this.mp3Audio.onerror = () => {
           if (this._isEnabled) {
             this._mode = "synth";
@@ -168,9 +169,9 @@ class DoomsdayAudioEngine {
           }
         };
       }
-      const playPromise = this.mp3Audio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
+      const p = this.mp3Audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
           if (this._isEnabled) {
             this._mode = "synth";
             this.startAmbientDrone();
@@ -209,7 +210,7 @@ class DoomsdayAudioEngine {
       }
       this.notify();
     } catch {
-      // Ensure audio never crashes UI
+      // Never throw to UI
     }
   }
 
@@ -220,7 +221,7 @@ class DoomsdayAudioEngine {
       this.stopAmbientDrone();
       this.notify();
     } catch {
-      // Ignore disable errors
+      // Ignore
     }
   }
 
@@ -234,11 +235,66 @@ class DoomsdayAudioEngine {
     return this._isEnabled;
   }
 
+  // Heavy cinematic bass "BWAAAM" trailer impact on ENTER PORTFOLIO
+  public playBwaaam() {
+    if (!this._isEnabled) return;
+    try {
+      const ctx = this.ensureContext();
+      if (!ctx || !this.masterGain) return;
+
+      const t = ctx.currentTime;
+
+      // 1. Sub-bass drop punch
+      const subOsc = ctx.createOscillator();
+      const subGain = ctx.createGain();
+      subOsc.type = "sine";
+      subOsc.frequency.setValueAtTime(68, t);
+      subOsc.frequency.exponentialRampToValueAtTime(28, t + 1.35);
+
+      subGain.gain.setValueAtTime(0.0001, t);
+      subGain.gain.linearRampToValueAtTime(0.42, t + 0.06);
+      subGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.55);
+
+      subOsc.connect(subGain);
+      subGain.connect(this.masterGain);
+      subOsc.start(t);
+      subOsc.stop(t + 1.6);
+
+      // 2. Detuned brass/armor sawtooth unison swell
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(140, t);
+      filter.frequency.exponentialRampToValueAtTime(1150, t + 0.22);
+      filter.frequency.exponentialRampToValueAtTime(130, t + 1.45);
+      filter.Q.setValueAtTime(4.2, t);
+
+      const brassGain = ctx.createGain();
+      brassGain.gain.setValueAtTime(0.0001, t);
+      brassGain.gain.linearRampToValueAtTime(0.24, t + 0.08);
+      brassGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+
+      filter.connect(brassGain);
+      brassGain.connect(this.masterGain);
+
+      [55, 55.35, 110, 82.41].forEach((freq) => {
+        const osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, t);
+        osc.connect(filter);
+        osc.start(t);
+        osc.stop(t + 1.55);
+      });
+    } catch {
+      // Safe fallback
+    }
+  }
+
+  // Subtle metallic armor / sci-fi energy hum on hovering cards and buttons
   public playHover() {
     if (!this._isEnabled) return;
     try {
       const now = performance.now();
-      if (now - this.lastHoverAt < 65) return;
+      if (now - this.lastHoverAt < 70) return;
       this.lastHoverAt = now;
 
       const ctx = this.ensureContext();
@@ -250,28 +306,70 @@ class DoomsdayAudioEngine {
       const filter = ctx.createBiquadFilter();
 
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(980, t);
-      osc.frequency.exponentialRampToValueAtTime(1480, t + 0.045);
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(340, t + 0.06);
 
       filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1300, t);
-      filter.Q.setValueAtTime(2.5, t);
+      filter.frequency.setValueAtTime(620, t);
+      filter.Q.setValueAtTime(3.0, t);
 
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.032, t + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      gain.gain.linearRampToValueAtTime(0.038, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
 
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(this.masterGain);
 
       osc.start(t);
-      osc.stop(t + 0.06);
+      osc.stop(t + 0.085);
     } catch {
-      // Ignore SFX failure
+      // Ignore SFX fault
     }
   }
 
+  // Sharp futuristic latch/click sound
+  public playClick() {
+    if (!this._isEnabled) return;
+    try {
+      const ctx = this.ensureContext();
+      if (!ctx || !this.masterGain) return;
+
+      const t = ctx.currentTime;
+
+      const latchOsc = ctx.createOscillator();
+      const latchGain = ctx.createGain();
+      latchOsc.type = "square";
+      latchOsc.frequency.setValueAtTime(1950, t);
+      latchOsc.frequency.exponentialRampToValueAtTime(480, t + 0.035);
+
+      latchGain.gain.setValueAtTime(0.045, t);
+      latchGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+
+      latchOsc.connect(latchGain);
+      latchGain.connect(this.masterGain);
+      latchOsc.start(t);
+      latchOsc.stop(t + 0.045);
+
+      const thumpOsc = ctx.createOscillator();
+      const thumpGain = ctx.createGain();
+      thumpOsc.type = "sine";
+      thumpOsc.frequency.setValueAtTime(140, t);
+      thumpOsc.frequency.exponentialRampToValueAtTime(46, t + 0.09);
+
+      thumpGain.gain.setValueAtTime(0.18, t);
+      thumpGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+
+      thumpOsc.connect(thumpGain);
+      thumpGain.connect(this.masterGain);
+      thumpOsc.start(t);
+      thumpOsc.stop(t + 0.11);
+    } catch {
+      // Ignore SFX fault
+    }
+  }
+
+  // Boot / telemetry step pulse
   public playBootBeep(step = 0) {
     if (!this._isEnabled) return;
     try {
@@ -281,65 +379,26 @@ class DoomsdayAudioEngine {
       const t = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      const f = 440 + step * 95;
 
       osc.type = "sine";
-      const baseFreq = 520 + step * 110;
-      osc.frequency.setValueAtTime(baseFreq, t);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, t + 0.06);
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.18, t + 0.055);
 
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.06, t + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      gain.gain.linearRampToValueAtTime(0.055, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
 
       osc.connect(gain);
       gain.connect(this.masterGain);
       osc.start(t);
-      osc.stop(t + 0.1);
+      osc.stop(t + 0.09);
     } catch {
-      // Ignore SFX failure
+      // Ignore SFX fault
     }
   }
 
-  public playClick() {
-    if (!this._isEnabled) return;
-    try {
-      const ctx = this.ensureContext();
-      if (!ctx || !this.masterGain) return;
-
-      const t = ctx.currentTime;
-
-      const subOsc = ctx.createOscillator();
-      const subGain = ctx.createGain();
-      subOsc.type = "sine";
-      subOsc.frequency.setValueAtTime(145, t);
-      subOsc.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-
-      subGain.gain.setValueAtTime(0.22, t);
-      subGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-
-      subOsc.connect(subGain);
-      subGain.connect(this.masterGain);
-      subOsc.start(t);
-      subOsc.stop(t + 0.13);
-
-      const clickOsc = ctx.createOscillator();
-      const clickGain = ctx.createGain();
-      clickOsc.type = "square";
-      clickOsc.frequency.setValueAtTime(2100, t);
-      clickOsc.frequency.exponentialRampToValueAtTime(520, t + 0.03);
-
-      clickGain.gain.setValueAtTime(0.035, t);
-      clickGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
-
-      clickOsc.connect(clickGain);
-      clickGain.connect(this.masterGain);
-      clickOsc.start(t);
-      clickOsc.stop(t + 0.04);
-    } catch {
-      // Ignore SFX failure
-    }
-  }
-
+  // Harmonic surge on form transmission / diagnostics complete
   public playPowerUp() {
     if (!this._isEnabled) return;
     try {
@@ -347,39 +406,32 @@ class DoomsdayAudioEngine {
       if (!ctx || !this.masterGain) return;
 
       const t = ctx.currentTime;
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
 
-      osc1.type = "sawtooth";
-      osc1.frequency.setValueAtTime(55, t);
-      osc1.frequency.exponentialRampToValueAtTime(220, t + 0.55);
-
-      osc2.type = "sine";
-      osc2.frequency.setValueAtTime(110, t);
-      osc2.frequency.exponentialRampToValueAtTime(440, t + 0.55);
-
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(180, t);
-      filter.frequency.exponentialRampToValueAtTime(1800, t + 0.4);
-      filter.frequency.exponentialRampToValueAtTime(320, t + 0.85);
+      filter.frequency.setValueAtTime(200, t);
+      filter.frequency.exponentialRampToValueAtTime(2200, t + 0.35);
+      filter.frequency.exponentialRampToValueAtTime(300, t + 0.85);
 
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.18, t + 0.14);
+      gain.gain.linearRampToValueAtTime(0.16, t + 0.12);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
 
-      osc1.connect(filter);
-      osc2.connect(filter);
       filter.connect(gain);
       gain.connect(this.masterGain);
 
-      osc1.start(t);
-      osc2.start(t);
-      osc1.stop(t + 0.92);
-      osc2.stop(t + 0.92);
+      [110, 165, 220].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = idx === 0 ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 2, t + 0.55);
+        osc.connect(filter);
+        osc.start(t);
+        osc.stop(t + 0.92);
+      });
     } catch {
-      // Ignore SFX failure
+      // Ignore SFX fault
     }
   }
 }

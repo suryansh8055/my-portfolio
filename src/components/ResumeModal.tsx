@@ -89,10 +89,10 @@ CERTIFICATIONS
           initial={{ opacity: 0, scale: 0.96, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 15 }}
-          className="w-full max-w-4xl max-h-[92vh] doom-panel-shell shadow-[0_25px_80px_rgba(0,0,0,0.9)]"
+          className="w-full max-w-4xl max-h-[92vh] doom-armor-shell shadow-[0_25px_80px_rgba(0,0,0,0.9)]"
           onClick={(e: React.MouseEvent) => e.stopPropagation()}
         >
-          <div className="doom-panel-inner flex flex-col max-h-[91vh] overflow-hidden">
+          <div className="doom-armor-inner armor-plate flex flex-col max-h-[91vh] overflow-hidden">
             {/* Modal Toolbar Header */}
             <div className="no-print flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/[0.08] bg-black/40">
               <div className="flex items-center gap-3">

@@ -7,9 +7,8 @@ function doomsdayAssetProbe(): Plugin {
   const getManifest = (rootDir: string) => {
     const publicDir = path.resolve(rootDir, 'public')
     return {
-      video: fs.existsSync(path.join(publicDir, 'assets', 'doomsday-bg.mp4')),
-      image: fs.existsSync(path.join(publicDir, 'assets', 'doomsday-bg.jpg')),
       audio: fs.existsSync(path.join(publicDir, 'audio', 'doomsday-theme.mp3')),
+      logo: fs.existsSync(path.join(publicDir, 'assets', 'logo-ss.png')),
     }
   }
 

@@ -23,7 +23,7 @@ export const ExperienceTimeline: React.FC = () => {
           <Activity className="w-3.5 h-3.5 text-[#00ff66]" />
           <DecryptText text="SECTOR 04 // FLIGHT LOG & EXPERIENCE" speedMs={18} />
         </div>
-        <h2 className="text-3xl sm:text-5xl font-black text-white font-display tracking-tight doom-text-glow">
+        <h2 className="text-3xl sm:text-5xl font-black text-[#e2e8f0] font-cinzel tracking-[0.06em] doom-text-glow">
           <DecryptText text="EXPERIENCE & SIMULATIONS" className="doom-energy-sweep" speedMs={30} />
         </h2>
         <p className="text-[#8ea296] text-sm sm:text-base max-w-xl font-sans">
@@ -60,8 +60,8 @@ export const ExperienceTimeline: React.FC = () => {
                   className="w-full sm:w-[calc(50%-2.5rem)] ml-12 sm:ml-0"
                 >
                   <DoomTiltCard onMouseEnter={() => doomsdayAudio.playHover()}>
-                    <div className="doom-panel-shell shadow-doom-card">
-                      <div className="doom-panel-inner p-6 sm:p-7 doom-border-beam">
+                    <div className="doom-armor-shell shadow-doom-card">
+                      <div className="doom-armor-inner armor-plate p-6 sm:p-7 doom-border-beam">
                         <div className="mb-4">
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-2">
                             <span className="flex items-center gap-1.5 font-bold text-[#00ff66]">

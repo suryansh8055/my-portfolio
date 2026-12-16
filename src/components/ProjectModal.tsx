@@ -28,10 +28,10 @@ export const ProjectModal: React.FC = () => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 15 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-3xl max-h-[90vh] doom-panel-shell shadow-[0_25px_75px_rgba(0,0,0,0.9)]"
+          className="w-full max-w-3xl max-h-[90vh] doom-armor-shell shadow-[0_25px_75px_rgba(0,0,0,0.9)]"
           onClick={(e: React.MouseEvent) => e.stopPropagation()}
         >
-          <div className="doom-panel-inner p-6 sm:p-8 max-h-[89vh] overflow-y-auto relative">
+          <div className="doom-armor-inner armor-plate p-6 sm:p-8 max-h-[89vh] overflow-y-auto relative">
             {/* Close Button */}
             <button
               onClick={() => setSelectedProject(null)}
